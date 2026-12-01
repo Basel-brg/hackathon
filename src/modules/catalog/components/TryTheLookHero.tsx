@@ -11,9 +11,11 @@ import {
 } from "react";
 import {
   ArrowRight,
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  LayoutGrid,
   Plus,
   RefreshCw,
   ShoppingBag,
@@ -22,7 +24,12 @@ import {
 } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { useCart } from "@/modules/cart/CartProvider";
-import type { LookDto, LookItemDto, LooksApiResponse } from "../catalog.types";
+import type {
+  Category,
+  LookDto,
+  LookItemDto,
+  LooksApiResponse,
+} from "../catalog.types";
 import { LookBundleModal } from "./LookBundleModal";
 
 export interface TryTheLookHeroProps {
@@ -31,6 +38,35 @@ export interface TryTheLookHeroProps {
 }
 
 type FetchState = "loading" | "error" | "ready";
+
+interface SilhouetteShortcut {
+  category: Category;
+  label: string;
+  stageNote: string;
+}
+
+const SILHOUETTE_SHORTCUTS: readonly SilhouetteShortcut[] = [
+  {
+    category: "HOODIE",
+    label: "Hoodies",
+    stageNote: "Hanging Rail Stage",
+  },
+  {
+    category: "TEE",
+    label: "T-Shirts",
+    stageNote: "Hanging Rail Stage",
+  },
+  {
+    category: "PANTS",
+    label: "Pants",
+    stageNote: "Hanging Rail Stage",
+  },
+  {
+    category: "SNEAKER",
+    label: "Sneakers",
+    stageNote: "Floating Sneaker Stage",
+  },
+] as const;
 
 function clampPercent(value: number): number {
   if (Number.isNaN(value)) {
@@ -89,8 +125,8 @@ function LookPieceCard({
       onMouseLeave={() => onHighlight(null)}
       className={`rounded-2xl border p-3.5 transition-all duration-200 ${
         isHighlighted
-          ? "border-[#171717] bg-white shadow-sm"
-          : "border-[#171717]/10 bg-white/75 hover:border-[#171717]/30"
+          ? "border-[#171717] bg-white shadow-sm ring-1 ring-[#171717]/15"
+          : "border-[#171717]/10 bg-white/80 hover:border-[#171717]/30"
       }`}
     >
       <div className="flex items-center gap-3.5">
@@ -198,6 +234,8 @@ export function TryTheLookHero({
     null
   );
   const [isBundleModalOpen, setIsBundleModalOpen] = useState<boolean>(false);
+  const [isDesktopDrawerOpen, setIsDesktopDrawerOpen] =
+    useState<boolean>(false);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState<boolean>(false);
   const [sheetDragOffsetY, setSheetDragOffsetY] = useState<number>(0);
   const [isDraggingTrack, setIsDraggingTrack] = useState<boolean>(false);
@@ -249,6 +287,24 @@ export function TryTheLookHero({
       void fetchLooks();
     }
   }, [fetchLooks, initialError, initialLooks]);
+
+  useEffect(() => {
+    if (!isDesktopDrawerOpen && !isMobileSheetOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isBundleModalOpen) {
+        setIsDesktopDrawerOpen(false);
+        setIsMobileSheetOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isBundleModalOpen, isDesktopDrawerOpen, isMobileSheetOpen]);
 
   const activeLook = looks[activeIndex] ?? null;
 
@@ -334,9 +390,25 @@ export function TryTheLookHero({
     };
   }, [looks.length]);
 
-  const handleTrackPointerDown = (
-    event: PointerEvent<HTMLDivElement>
-  ) => {
+  const openLookDrawer = useCallback((focusItemId: string | null) => {
+    setHighlightedItemId(focusItemId);
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      setIsDesktopDrawerOpen(true);
+    } else {
+      setIsMobileSheetOpen(true);
+    }
+
+    if (focusItemId !== null) {
+      requestAnimationFrame(() => {
+        const card = document.getElementById(`look-piece-${focusItemId}`);
+        if (card !== null) {
+          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    }
+  }, []);
+
+  const handleTrackPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "touch") {
       return;
     }
@@ -361,9 +433,7 @@ export function TryTheLookHero({
     container.setPointerCapture(event.pointerId);
   };
 
-  const handleTrackPointerMove = (
-    event: PointerEvent<HTMLDivElement>
-  ) => {
+  const handleTrackPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!dragStateRef.current.active) {
       return;
     }
@@ -397,17 +467,20 @@ export function TryTheLookHero({
     }
   };
 
-  const handlePinClick = (itemId: string) => {
-    setHighlightedItemId(itemId);
-    if (typeof window !== "undefined" && window.innerWidth < 1024) {
-      setIsMobileSheetOpen(true);
+  const handleSlideClick = (index: number) => {
+    if (dragStateRef.current.moved) {
+      dragStateRef.current.moved = false;
+      return;
     }
-    requestAnimationFrame(() => {
-      const card = document.getElementById(`look-piece-${itemId}`);
-      if (card !== null) {
-        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-    });
+    if (index !== activeIndex) {
+      scrollToLook(index);
+      return;
+    }
+    openLookDrawer(null);
+  };
+
+  const handlePinClick = (itemId: string) => {
+    openLookDrawer(itemId);
   };
 
   const handleAddSinglePiece = (
@@ -427,17 +500,13 @@ export function TryTheLookHero({
     setIsOpen(true);
   };
 
-  const handleSheetPointerDown = (
-    event: PointerEvent<HTMLDivElement>
-  ) => {
+  const handleSheetPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     sheetDragStartYRef.current = event.clientY;
     setSheetDragOffsetY(0);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const handleSheetPointerMove = (
-    event: PointerEvent<HTMLDivElement>
-  ) => {
+  const handleSheetPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (sheetDragStartYRef.current === null) {
       return;
     }
@@ -461,19 +530,21 @@ export function TryTheLookHero({
 
   if (status === "loading") {
     return (
-      <section className="min-h-[calc(100dvh-4rem)] bg-[#F8F7F4] px-4 py-8 text-[#171717] sm:px-6 lg:px-10">
-        <div className="mx-auto max-w-7xl animate-pulse">
-          <div className="flex items-center justify-between">
-            <div className="h-4 w-36 rounded-full bg-[#171717]/10" />
-            <div className="h-9 w-32 rounded-full bg-[#171717]/10" />
+      <section className="min-h-[calc(100dvh-3.5rem)] bg-[#F8F7F4] px-4 py-6 text-[#171717] sm:px-6 lg:px-8">
+        <div className="mx-auto grid max-w-[1440px] animate-pulse gap-6 lg:grid-cols-[248px_minmax(0,1fr)]">
+          <div className="hidden space-y-3 rounded-3xl border border-[#171717]/10 bg-white/60 p-4 lg:block">
+            <div className="h-4 w-32 rounded-full bg-[#171717]/10" />
+            <div className="h-16 rounded-2xl bg-[#171717]/8" />
+            <div className="h-16 rounded-2xl bg-[#171717]/8" />
+            <div className="h-16 rounded-2xl bg-[#171717]/8" />
+            <div className="h-16 rounded-2xl bg-[#171717]/8" />
           </div>
-          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-            <div className="h-[62dvh] rounded-3xl bg-[#171717]/8" />
-            <div className="hidden space-y-4 lg:block">
-              <div className="h-28 rounded-2xl bg-[#171717]/8" />
-              <div className="h-28 rounded-2xl bg-[#171717]/8" />
-              <div className="h-28 rounded-2xl bg-[#171717]/8" />
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="h-7 w-48 rounded-full bg-[#171717]/10" />
+              <div className="h-9 w-32 rounded-full bg-[#171717]/10" />
             </div>
+            <div className="h-[62dvh] rounded-3xl bg-[#171717]/8" />
           </div>
         </div>
       </section>
@@ -542,7 +613,7 @@ export function TryTheLookHero({
   }
 
   return (
-    <section className="relative min-h-[calc(100dvh-4rem)] overflow-x-clip bg-[#F8F7F4] pb-24 text-[#171717] lg:pb-12">
+    <section className="relative min-h-[calc(100dvh-3.5rem)] overflow-x-clip bg-[#F8F7F4] pb-24 text-[#171717] lg:flex lg:h-[calc(100dvh-3.5rem)] lg:flex-col lg:pb-0">
       <style>{`
         @keyframes slayyPinPulse {
           0% {
@@ -570,192 +641,275 @@ export function TryTheLookHero({
         }
       `}</style>
 
-      {/* Top Editorial Bar */}
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-4 pt-6 sm:px-6 lg:px-10 lg:pt-8">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#171717]/50">
-            SLAYY · Try The Look
-          </p>
-          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              {activeLook.title}
-            </h1>
-            <span className="font-mono text-xs text-[#171717]/50">
-              {formatIndex(activeIndex)} / {formatIndex(looks.length - 1)}
-            </span>
-          </div>
-          {activeLook.subtitle !== null && activeLook.subtitle.length > 0 && (
-            <p className="mt-1 text-sm text-[#171717]/65">
-              {activeLook.subtitle}
-            </p>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2.5">
+      {/* Mobile & Tablet Horizontal Silhouette Bar (< 1024px) */}
+      <nav
+        aria-label="Explore by silhouette"
+        className="border-b border-[#171717]/10 bg-[#F8F7F4]/95 px-4 py-2.5 lg:hidden"
+      >
+        <div className="slayy-no-scrollbar flex items-center gap-2 overflow-x-auto">
+          {SILHOUETTE_SHORTCUTS.map((item) => (
+            <Link
+              key={item.category}
+              href={`/shop?category=${item.category}&view=stage`}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#171717]/15 bg-white/85 px-3.5 py-1.5 text-xs font-semibold text-[#171717] transition hover:border-[#171717] hover:bg-[#171717] hover:text-[#F8F7F4]"
+            >
+              <span>{item.label}</span>
+              <ArrowUpRight className="h-3 w-3 opacity-60" aria-hidden="true" />
+            </Link>
+          ))}
           <Link
-            href="/shop"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#171717]/20 bg-white/80 px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#171717] transition hover:border-[#171717] hover:bg-[#171717] hover:text-[#F8F7F4]"
+            href="/shop?view=grid"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#171717]/20 bg-[#171717]/6 px-3.5 py-1.5 text-xs font-semibold text-[#171717] transition hover:bg-[#171717] hover:text-[#F8F7F4]"
           >
-            <span>Shop All Pieces</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <LayoutGrid className="h-3 w-3" aria-hidden="true" />
+            <span>Studio Grid</span>
           </Link>
         </div>
-      </div>
+      </nav>
 
-      {/* Main Split: Carousel + Desktop Sticky Right Panel */}
-      <div className="mx-auto mt-6 grid max-w-[1440px] grid-cols-1 items-start gap-8 px-0 lg:grid-cols-[minmax(0,1fr)_390px] lg:px-10">
-        {/* Carousel Column */}
-        <div className="relative min-w-0">
-          {/* Desktop Prev / Next Controls */}
-          {looks.length > 1 && (
-            <div className="pointer-events-none absolute inset-x-4 top-1/2 z-20 hidden -translate-y-1/2 justify-between md:flex">
+      {/* Main Above-The-Fold Workspace: Left Silhouette Rail + Spacious Carousel Stage */}
+      <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 px-0 py-4 lg:min-h-0 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-7 lg:px-8 lg:py-5 xl:grid-cols-[264px_minmax(0,1fr)]">
+        {/* Desktop Left Silhouette Rail (>= 1024px) */}
+        <aside
+          aria-label="Explore by silhouette"
+          className="hidden min-h-0 flex-col justify-between rounded-3xl border border-[#171717]/10 bg-white/60 p-4 backdrop-blur-sm lg:flex"
+        >
+          <div className="min-h-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#171717]/45">
+              Interactive Stages
+            </p>
+            <h2 className="mt-1 text-base font-semibold tracking-tight text-[#171717]">
+              Explore by silhouette
+            </h2>
+
+            <div className="mt-3.5 space-y-2">
+              {SILHOUETTE_SHORTCUTS.map((item) => (
+                <Link
+                  key={item.category}
+                  href={`/shop?category=${item.category}&view=stage`}
+                  className="group flex items-center justify-between gap-2 rounded-2xl border border-[#171717]/10 bg-[#F8F7F4]/85 px-3.5 py-3 transition hover:border-[#171717] hover:bg-white"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#171717]">
+                      {item.label}
+                    </p>
+                    <p className="truncate text-[10px] font-medium uppercase tracking-[0.14em] text-[#171717]/50">
+                      {item.stageNote}
+                    </p>
+                  </div>
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-[#171717]/45 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#171717]"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4 border-t border-[#171717]/10 pt-3.5">
+            <Link
+              href="/shop?view=grid"
+              className="inline-flex w-full items-center justify-between gap-2 rounded-2xl border border-[#171717]/15 bg-white px-3.5 py-2.5 text-xs font-semibold tracking-wide text-[#171717] transition hover:border-[#171717] hover:bg-[#171717] hover:text-[#F8F7F4]"
+            >
+              <span className="inline-flex items-center gap-2">
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>View all in studio grid</span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </aside>
+
+        {/* Right / Main Try The Look Stage */}
+        <div className="flex min-h-0 min-w-0 flex-col justify-between">
+          {/* Compact Editorial Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-0">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#171717]/50">
+                  SLAYY · Try The Look
+                </p>
+                <span className="font-mono text-xs text-[#171717]/50">
+                  {formatIndex(activeIndex)} / {formatIndex(looks.length - 1)}
+                </span>
+              </div>
+              <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                  {activeLook.title}
+                </h1>
+                {activeLook.subtitle !== null &&
+                  activeLook.subtitle.length > 0 && (
+                    <p className="truncate text-xs text-[#171717]/60 sm:text-sm">
+                      {activeLook.subtitle}
+                    </p>
+                  )}
+              </div>
+            </div>
+
+            <div className="hidden items-center gap-2 lg:flex">
               <button
                 type="button"
-                onClick={() => scrollToLook(activeIndex - 1)}
-                disabled={activeIndex === 0}
-                aria-label="Previous look"
-                className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-[#171717]/15 bg-[#F8F7F4]/90 text-[#171717] shadow-sm backdrop-blur-sm transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
+                onClick={() => openLookDrawer(null)}
+                className="inline-flex items-center gap-2 rounded-full border border-[#171717]/20 bg-white/85 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] transition hover:border-[#171717] hover:bg-[#171717] hover:text-[#F8F7F4]"
               >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToLook(activeIndex + 1)}
-                disabled={activeIndex === looks.length - 1}
-                aria-label="Next look"
-                className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-[#171717]/15 bg-[#F8F7F4]/90 text-[#171717] shadow-sm backdrop-blur-sm transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>In This Look ({activeLook.items.length})</span>
               </button>
             </div>
-          )}
+          </div>
 
-          {/* Horizontal Scroll-Snap Lineup */}
-          <div
-            ref={trackRef}
-            onPointerDown={handleTrackPointerDown}
-            onPointerMove={handleTrackPointerMove}
-            onPointerUp={finishTrackDrag}
-            onPointerCancel={finishTrackDrag}
-            onKeyDown={(event) => {
-              if (event.key === "ArrowRight") {
-                scrollToLook(activeIndex + 1);
-              } else if (event.key === "ArrowLeft") {
-                scrollToLook(activeIndex - 1);
-              }
-            }}
-            tabIndex={0}
-            aria-label="Try the Look outfits carousel"
-            style={{ scrollSnapType: "x mandatory" }}
-            className={`slayy-no-scrollbar flex snap-x snap-mandatory items-center gap-4 overflow-x-auto px-[7vw] py-3 outline-none sm:gap-6 sm:px-[14vw] lg:px-[11%] ${
-              isDraggingTrack ? "cursor-grabbing select-none" : "cursor-grab"
-            }`}
-          >
-            {looks.map((look, index) => {
-              const isActive = index === activeIndex;
-
-              return (
-                <div
-                  key={look.id}
-                  ref={(node) => {
-                    slideRefs.current[index] = node;
-                  }}
-                  onClick={() => {
-                    if (!isActive && !dragStateRef.current.moved) {
-                      scrollToLook(index);
-                    }
-                  }}
-                  style={{ scrollSnapAlign: "center" }}
-                  className={`relative w-[84vw] max-w-[460px] shrink-0 snap-center transition-all duration-500 ease-out sm:w-[68vw] lg:w-[74%] ${
-                    isActive
-                      ? "scale-100 opacity-100"
-                      : "cursor-pointer scale-[0.88] opacity-50 hover:opacity-75"
-                  }`}
+          {/* Spacious Centered Horizontal Carousel */}
+          <div className="relative mt-2 flex min-h-0 flex-1 flex-col justify-center">
+            {/* Desktop Prev / Next Controls */}
+            {looks.length > 1 && (
+              <div className="pointer-events-none absolute inset-x-2 top-1/2 z-20 hidden -translate-y-1/2 justify-between md:flex lg:inset-x-4">
+                <button
+                  type="button"
+                  onClick={() => scrollToLook(activeIndex - 1)}
+                  disabled={activeIndex === 0}
+                  aria-label="Previous look"
+                  className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#171717]/15 bg-[#F8F7F4]/90 text-[#171717] shadow-sm backdrop-blur-sm transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[2rem] bg-[#ECEAE4] shadow-[0_24px_60px_-24px_rgba(23,23,23,0.22)]">
-                    <img
-                      src={look.modelImageUrl}
-                      alt={look.title}
-                      draggable={false}
-                      className="h-full w-full object-cover object-top select-none"
-                    />
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToLook(activeIndex + 1)}
+                  disabled={activeIndex === looks.length - 1}
+                  aria-label="Next look"
+                  className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#171717]/15 bg-[#F8F7F4]/90 text-[#171717] shadow-sm backdrop-blur-sm transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
 
-                    {/* Subtle gradient vignette for top/bottom legibility */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#171717]/45 via-[#171717]/10 to-transparent"
-                    />
+            {/* Horizontal Scroll-Snap Lineup */}
+            <div
+              ref={trackRef}
+              onPointerDown={handleTrackPointerDown}
+              onPointerMove={handleTrackPointerMove}
+              onPointerUp={finishTrackDrag}
+              onPointerCancel={finishTrackDrag}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowRight") {
+                  scrollToLook(activeIndex + 1);
+                } else if (event.key === "ArrowLeft") {
+                  scrollToLook(activeIndex - 1);
+                }
+              }}
+              tabIndex={0}
+              aria-label="Try the Look outfits carousel"
+              style={{ scrollSnapType: "x mandatory" }}
+              className={`slayy-no-scrollbar flex snap-x snap-mandatory items-center gap-4 overflow-x-auto px-[9vw] py-2 outline-none sm:gap-6 sm:px-[18vw] lg:px-[24%] ${
+                isDraggingTrack ? "cursor-grabbing select-none" : "cursor-grab"
+              }`}
+            >
+              {looks.map((look, index) => {
+                const isActive = index === activeIndex;
 
-                    {/* Bundle badge */}
-                    <div className="pointer-events-none absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#F8F7F4]/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] backdrop-blur-sm">
-                      <span>{formatIndex(index)}</span>
-                      <span className="text-[#171717]/35">·</span>
-                      <span>Save {look.bundleDiscountPct}%</span>
-                    </div>
+                return (
+                  <div
+                    key={look.id}
+                    ref={(node) => {
+                      slideRefs.current[index] = node;
+                    }}
+                    onClick={() => handleSlideClick(index)}
+                    style={{ scrollSnapAlign: "center" }}
+                    className={`relative aspect-[3/4] w-[82vw] max-w-[390px] shrink-0 snap-center transition-all duration-500 ease-out sm:w-[58vw] lg:h-[clamp(370px,64dvh,590px)] lg:w-auto lg:max-w-none ${
+                      isActive
+                        ? "cursor-pointer scale-100 opacity-100"
+                        : "cursor-pointer scale-[0.86] opacity-45 hover:opacity-75"
+                    }`}
+                  >
+                    <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] bg-[#ECEAE4] shadow-[0_24px_60px_-24px_rgba(23,23,23,0.24)]">
+                      <img
+                        src={look.modelImageUrl}
+                        alt={look.title}
+                        draggable={false}
+                        className="h-full w-full object-cover object-top select-none"
+                      />
 
-                    {/* Interactive Pulsing Pins on Active Look */}
-                    {isActive &&
-                      look.items.map((item) => {
-                        const isPinHighlighted = highlightedItemId === item.id;
-                        const pinLeft = `${clampPercent(item.pinX)}%`;
-                        const pinTop = `${clampPercent(item.pinY)}%`;
+                      {/* Subtle bottom gradient for caption legibility */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#171717]/50 via-[#171717]/15 to-transparent"
+                      />
 
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              handlePinClick(item.id);
-                            }}
-                            onMouseEnter={() => setHighlightedItemId(item.id)}
-                            onMouseLeave={() => setHighlightedItemId(null)}
-                            style={{ left: pinLeft, top: pinTop }}
-                            aria-label={`View ${item.product.name} (${formatPrice(item.product.priceCents)})`}
-                            className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 focus:outline-none"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="slayy-pin-pulse absolute inset-0 rounded-full bg-[#F8F7F4]"
-                            />
-                            <span
-                              className={`relative flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] shadow-lg transition-all duration-200 ${
-                                isPinHighlighted
-                                  ? "scale-110 border-[#F8F7F4] bg-[#171717] text-[#F8F7F4]"
-                                  : "border-[#171717]/15 bg-[#F8F7F4]/95 text-[#171717] group-hover:scale-105 group-hover:bg-[#171717] group-hover:text-[#F8F7F4]"
-                              }`}
+                      {/* Bundle badge */}
+                      <div className="pointer-events-none absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#F8F7F4]/92 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] backdrop-blur-sm">
+                        <span>{formatIndex(index)}</span>
+                        <span className="text-[#171717]/35">·</span>
+                        <span>Save {look.bundleDiscountPct}%</span>
+                      </div>
+
+                      {/* Interactive Pulsing Pins on Active Look */}
+                      {isActive &&
+                        look.items.map((item) => {
+                          const isPinHighlighted =
+                            highlightedItemId === item.id;
+                          const pinLeft = `${clampPercent(item.pinX)}%`;
+                          const pinTop = `${clampPercent(item.pinY)}%`;
+
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                handlePinClick(item.id);
+                              }}
+                              onMouseEnter={() => setHighlightedItemId(item.id)}
+                              onMouseLeave={() => setHighlightedItemId(null)}
+                              style={{ left: pinLeft, top: pinTop }}
+                              aria-label={`View ${item.product.name} (${formatPrice(item.product.priceCents)})`}
+                              className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 focus:outline-none"
                             >
-                              <Plus
-                                className="h-3 w-3 shrink-0"
+                              <span
                                 aria-hidden="true"
+                                className="slayy-pin-pulse absolute inset-0 rounded-full bg-[#F8F7F4]"
                               />
-                              <span className="hidden sm:inline">VIEW</span>
-                            </span>
-                          </button>
-                        );
-                      })}
+                              <span
+                                className={`relative flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] shadow-lg transition-all duration-200 ${
+                                  isPinHighlighted
+                                    ? "scale-110 border-[#F8F7F4] bg-[#171717] text-[#F8F7F4]"
+                                    : "border-[#171717]/15 bg-[#F8F7F4]/95 text-[#171717] group-hover:scale-105 group-hover:bg-[#171717] group-hover:text-[#F8F7F4]"
+                                }`}
+                              >
+                                <Plus
+                                  className="h-3 w-3 shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <span className="hidden sm:inline">VIEW</span>
+                              </span>
+                            </button>
+                          );
+                        })}
 
-                    {/* Slide caption inside image bottom */}
-                    <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-end justify-between gap-2 text-[#F8F7F4]">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold">
-                          {look.title}
-                        </p>
-                        <p className="text-xs text-[#F8F7F4]/80">
-                          {look.items.length}{" "}
-                          {look.items.length === 1 ? "piece" : "pieces"} · Tap +
-                          to shop
-                        </p>
+                      {/* Slide caption inside image bottom */}
+                      <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-2 text-[#F8F7F4]">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold">
+                            {look.title}
+                          </p>
+                          <p className="text-xs text-[#F8F7F4]/85">
+                            {look.items.length}{" "}
+                            {look.items.length === 1 ? "piece" : "pieces"} ·{" "}
+                            {isActive
+                              ? "Click look or + pin to shop"
+                              : "Click to focus"}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
-          {/* Bottom Index Indicator Bar (01 .. 0N) */}
-          <div className="mt-4 flex items-center justify-center gap-2 px-4">
+          {/* Bottom Index Pagination Bar (01 .. 0N) */}
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2 px-4">
             {looks.map((look, index) => {
               const isActive = index === activeIndex;
               return (
@@ -777,30 +931,67 @@ export function TryTheLookHero({
             })}
           </div>
         </div>
+      </div>
 
-        {/* Desktop Sticky Right Panel ("In this look") */}
-        <aside className="sticky top-24 hidden flex-col rounded-3xl border border-[#171717]/10 bg-white/60 p-5 backdrop-blur-sm lg:flex">
-          <div className="flex items-center justify-between border-b border-[#171717]/10 pb-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#171717]/50">
-                In This Look
-              </p>
-              <p className="mt-0.5 text-sm font-medium text-[#171717]">
+      {/* Desktop On-Demand Right Slide-Over Drawer ("In This Look", >= 1024px) */}
+      <div
+        aria-hidden={!isDesktopDrawerOpen}
+        className={`fixed inset-0 z-40 hidden lg:block ${
+          isDesktopDrawerOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
+        {/* Subtle Backdrop */}
+        <div
+          onClick={() => setIsDesktopDrawerOpen(false)}
+          className={`absolute inset-0 bg-[#171717]/25 backdrop-blur-[1px] transition-opacity duration-300 ${
+            isDesktopDrawerOpen ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        {/* Slide-Over Panel */}
+        <aside
+          role="dialog"
+          aria-modal={isDesktopDrawerOpen}
+          aria-label="In this look drawer"
+          className={`absolute inset-y-0 right-0 flex w-full max-w-[420px] flex-col border-l border-[#171717]/12 bg-[#F8F7F4] shadow-2xl transition-transform duration-300 ease-out ${
+            isDesktopDrawerOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          <div className="flex items-start justify-between gap-4 border-b border-[#171717]/10 px-6 py-5">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#171717]/50">
+                  In This Look
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#171717] px-2.5 py-0.5 text-[10px] font-medium text-[#F8F7F4]">
+                  <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
+                  <span>Save {activeLook.bundleDiscountPct}%</span>
+                </span>
+              </div>
+              <h2 className="mt-1 truncate text-lg font-semibold tracking-tight text-[#171717]">
+                {activeLook.title}
+              </h2>
+              <p className="text-xs text-[#171717]/60">
                 {activeLook.items.length}{" "}
                 {activeLook.items.length === 1
                   ? "curated piece"
                   : "curated pieces"}
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-[#F8F7F4]">
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              <span>Save {activeLook.bundleDiscountPct}%</span>
-            </span>
+
+            <button
+              type="button"
+              onClick={() => setIsDesktopDrawerOpen(false)}
+              aria-label="Close In This Look drawer"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#171717]/15 bg-white/80 text-[#171717] transition hover:bg-[#171717] hover:text-[#F8F7F4]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
 
-          <div className="mt-4 max-h-[50dvh] space-y-3 overflow-y-auto pr-1">
+          <div className="flex-1 space-y-3 overflow-y-auto px-6 py-4">
             {activeLook.items.length === 0 && (
-              <p className="rounded-2xl border border-[#171717]/10 bg-[#F8F7F4] p-4 text-center text-sm text-[#171717]/60">
+              <p className="rounded-2xl border border-[#171717]/10 bg-white/80 p-5 text-center text-sm text-[#171717]/60">
                 No pieces attached to this look yet.
               </p>
             )}
@@ -817,7 +1008,7 @@ export function TryTheLookHero({
           </div>
 
           {activeLook.items.length > 0 && (
-            <div className="mt-5 border-t border-[#171717]/10 pt-4">
+            <div className="border-t border-[#171717]/10 bg-[#F8F7F4] px-6 py-5">
               <div className="flex items-baseline justify-between text-sm">
                 <span className="text-[#171717]/65">Complete look bundle</span>
                 <div className="flex items-baseline gap-2">
