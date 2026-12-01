@@ -46,6 +46,29 @@ export interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const GOOGLE_ERROR_MESSAGES: Readonly<Record<string, string>> = {
+  "auth/popup-blocked":
+    "Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.",
+  "auth/operation-not-supported-in-environment":
+    "Google sign-in isn't supported in this browser. Open the site in Safari or Chrome, or use email.",
+  "auth/unauthorized-domain":
+    "Google sign-in isn't enabled for this domain yet. Please use email for now.",
+  "auth/account-exists-with-different-credential":
+    "This email is already registered with a password. Sign in with email instead.",
+  "auth/internal-error": "Google sign-in failed. Please try again.",
+};
+
+// Firebase errors otherwise surface as raw "Firebase: Error (auth/…)" strings.
+// Codes the login page already maps (e.g. popup-closed-by-user) pass through unchanged.
+function toFriendlyGoogleError(err: unknown): unknown {
+  const code =
+    typeof err === "object" && err !== null && "code" in err && typeof err.code === "string"
+      ? err.code
+      : "";
+  const message = GOOGLE_ERROR_MESSAGES[code];
+  return message !== undefined ? new Error(message) : err;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [idToken, setIdToken] = useState<string | null>(null);
@@ -137,7 +160,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async (): Promise<void> => {
     const provider = new GoogleAuthProvider();
-    const cred = await signInWithPopup(getFirebaseAuth(), provider);
+    provider.setCustomParameters({ prompt: "select_account" });
+    let cred;
+    try {
+      cred = await signInWithPopup(getFirebaseAuth(), provider);
+    } catch (err) {
+      throw toFriendlyGoogleError(err);
+    }
     await syncFirebaseSession(cred.user);
   }, [syncFirebaseSession]);
 
