@@ -349,15 +349,17 @@ export function HangingRailStage({
 
       {/* Horizontal Clothesline Rail + Suspended Garments */}
       <div className="relative mt-5">
-        {/* Continuous minimalist top rail aligned with the real hanger hook inside each photo */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[14px] z-0 flex items-center sm:top-[16px]"
-        >
-          <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
-          <div className="h-[3px] flex-1 bg-gradient-to-r from-[#171717]/40 via-[#171717]/90 to-[#171717]/40 shadow-[0_2px_8px_rgba(23,23,23,0.16)]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
-        </div>
+        {/* Continuous minimalist top rail aligned with the real hanger hook (hidden for PANTS) */}
+        {category !== "PANTS" && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-[14px] z-0 flex items-center sm:top-[16px]"
+          >
+            <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
+            <div className="h-[3px] flex-1 bg-gradient-to-r from-[#171717]/40 via-[#171717]/90 to-[#171717]/40 shadow-[0_2px_8px_rgba(23,23,23,0.16)]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
+          </div>
+        )}
 
         {/* Swipeable Snap Track */}
         <div
@@ -408,7 +410,7 @@ export function HangingRailStage({
                       : `${product.id}-idle`
                   }
                   className={
-                    isActive
+                    isActive && category !== "PANTS"
                       ? "slayy-pendulum-active flex flex-col items-center"
                       : "flex flex-col items-center"
                   }
