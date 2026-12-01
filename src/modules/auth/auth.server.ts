@@ -162,8 +162,13 @@ export async function requireAuth(req: Request): Promise<AppUser> {
     const existingRole = toRole(existing.role);
     const expectedRole = email ? resolveRoleForEmail(email, adminEmails) : existingRole;
     const tokenRole = readTokenRoleClaim(verified);
+    // During email signup, onAuthStateChanged syncs before updateProfile sets the
+    // display name, so the row is created with name = null. Backfill it once the
+    // token carries a name; never overwrite a name that already exists in the DB.
+    const needsNameBackfill =
+      existing.name === null && name !== undefined && name.trim().length > 0;
 
-    if (existingRole === expectedRole && tokenRole === existingRole) {
+    if (existingRole === expectedRole && tokenRole === existingRole && !needsNameBackfill) {
       return toAppUser(existing);
     }
   }
