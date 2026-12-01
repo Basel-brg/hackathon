@@ -261,12 +261,12 @@ export default function ProductDetailPage() {
   const maxQuantity = selectedVariant !== undefined ? selectedVariant.stock : 1;
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-[#F8F7F4] px-4 py-6 text-[#171717] sm:px-6 lg:px-10 lg:py-10">
+    <main className="min-h-[calc(100dvh-64px)] overflow-x-clip bg-[#F8F7F4] px-4 py-4 text-[#171717] sm:px-6 lg:px-10 lg:py-5">
       <div className="mx-auto max-w-6xl">
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[#171717]/55"
+          className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#171717]/55"
         >
           <Link
             href="/shop"
@@ -286,11 +286,11 @@ export default function ProductDetailPage() {
           <span className="truncate text-[#171717]">{product.name}</span>
         </nav>
 
-        {/* Product Split */}
-        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14">
+        {/* Product Split — Fits cleanly above the fold on 1280x720 */}
+        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-center lg:gap-10">
           {/* Left: Studio Image Gallery */}
-          <div className="space-y-4">
-            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-[2rem] border border-[#171717]/10 bg-[#F8F7F4] p-8 sm:p-12">
+          <div className="space-y-3">
+            <div className="flex h-[44vh] max-h-[360px] w-full items-center justify-center overflow-hidden rounded-[1.75rem] border border-[#171717]/10 bg-[#F8F7F4] p-6 sm:h-[50vh] sm:p-8 lg:h-[56vh] lg:max-h-[420px]">
               <img
                 src={activeImageUrl.length > 0 ? activeImageUrl : product.imageUrl}
                 alt={product.name}
@@ -299,7 +299,7 @@ export default function ProductDetailPage() {
             </div>
 
             {galleryImages.length > 1 && (
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-4 gap-2.5">
                 {galleryImages.map((imageUrl, idx) => {
                   const isCurrent = imageUrl === activeImageUrl;
                   return (
@@ -309,7 +309,7 @@ export default function ProductDetailPage() {
                       onClick={() => setActiveImageUrl(imageUrl)}
                       aria-label={`View image ${idx + 1} of ${product.name}`}
                       aria-pressed={isCurrent}
-                      className={`flex aspect-square items-center justify-center overflow-hidden rounded-2xl border bg-[#F8F7F4] p-2.5 transition ${
+                      className={`flex h-16 items-center justify-center overflow-hidden rounded-xl border bg-[#F8F7F4] p-2 transition lg:h-[4.5rem] ${
                         isCurrent
                           ? "border-[#171717] ring-1 ring-[#171717]"
                           : "border-[#171717]/12 opacity-70 hover:opacity-100"
@@ -332,18 +332,18 @@ export default function ProductDetailPage() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#171717]/50">
               SLAYY · {CATEGORY_LABELS[product.category]}
             </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="mt-1.5 text-2xl font-semibold tracking-tight lg:text-3xl">
               {product.name}
             </h1>
-            <p className="mt-3 text-xl font-semibold text-[#171717]">
+            <p className="mt-2 text-lg font-semibold text-[#171717] lg:text-xl">
               {formatPrice(product.priceCents)}
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-[#171717]/75 sm:text-base">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#171717]/75">
               {product.description}
             </p>
 
             {/* Size Selector */}
-            <div className="mt-8">
+            <div className="mt-5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold uppercase tracking-[0.16em] text-[#171717]/70">
                   Select Size
@@ -361,7 +361,7 @@ export default function ProductDetailPage() {
                 )}
               </div>
 
-              <div className="mt-3 flex flex-wrap gap-2.5">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 {product.variants.map((variant) => {
                   const isOutOfStock = variant.stock === 0;
                   const isSelected = selectedVariantId === variant.id;
@@ -378,7 +378,7 @@ export default function ProductDetailPage() {
                           ? `Size ${variant.size} out of stock`
                           : `Size ${variant.size}`
                       }
-                      className={`min-w-[3.25rem] rounded-full border px-4 py-2.5 text-sm font-medium transition ${
+                      className={`min-w-[3rem] rounded-full border px-3.5 py-2 text-sm font-medium transition ${
                         isOutOfStock
                           ? "cursor-not-allowed border-[#171717]/10 bg-[#171717]/5 text-[#171717]/30 line-through"
                           : isSelected
@@ -394,8 +394,8 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Quantity & Add to Bag */}
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="inline-flex h-12 items-center justify-between rounded-full border border-[#171717]/20 bg-white px-2 sm:w-36">
+            <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <div className="inline-flex h-11 items-center justify-between rounded-full border border-[#171717]/20 bg-white px-2 sm:w-32">
                 <button
                   type="button"
                   disabled={selectedVariant === undefined || quantity <= 1}
@@ -427,7 +427,7 @@ export default function ProductDetailPage() {
                 type="button"
                 disabled={selectedVariant === undefined}
                 onClick={handleAddToBag}
-                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-semibold text-[#F8F7F4] transition hover:bg-[#171717]/90 disabled:cursor-not-allowed disabled:bg-[#171717]/25"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-semibold text-[#F8F7F4] transition hover:bg-[#171717]/90 disabled:cursor-not-allowed disabled:bg-[#171717]/25"
               >
                 {justAdded ? (
                   <>
@@ -448,8 +448,8 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Studio Care / Delivery Note */}
-            <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[#171717]/10 pt-6 text-xs text-[#171717]/65 sm:grid-cols-2">
-              <div className="rounded-2xl border border-[#171717]/10 bg-white/70 p-3.5">
+            <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[#171717]/10 pt-4 text-xs text-[#171717]/65 sm:grid-cols-2">
+              <div className="rounded-2xl border border-[#171717]/10 bg-white/70 p-3">
                 <p className="font-semibold uppercase tracking-[0.14em] text-[#171717]">
                   Flexible Checkout
                 </p>
@@ -458,7 +458,7 @@ export default function ProductDetailPage() {
                   Dekont verification.
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#171717]/10 bg-white/70 p-3.5">
+              <div className="rounded-2xl border border-[#171717]/10 bg-white/70 p-3">
                 <p className="font-semibold uppercase tracking-[0.14em] text-[#171717]">
                   Save 10% With Looks
                 </p>

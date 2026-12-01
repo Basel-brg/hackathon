@@ -16,7 +16,7 @@ export default async function HomePage() {
   }
 
   return (
-    <main className="min-h-[calc(100dvh-3.5rem)] overflow-x-clip bg-[#F8F7F4] text-[#171717]">
+    <main className="min-h-[calc(100dvh-64px)] overflow-x-clip bg-[#F8F7F4] text-[#171717]">
       <TryTheLookHero initialLooks={looks} initialError={initialError} />
     </main>
   );

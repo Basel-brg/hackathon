@@ -249,7 +249,7 @@ export function FloatingSneakerStage({
     <section
       data-testid="floating-sneaker-stage"
       aria-label="Floating sneaker interactive stage"
-      className="relative overflow-x-clip rounded-[2rem] border border-[#171717]/10 bg-[#F8F7F4] py-6 text-[#171717] sm:py-8"
+      className="relative flex flex-col justify-between overflow-x-clip rounded-[1.75rem] border border-[#171717]/10 bg-[#F8F7F4] p-3 text-[#171717] sm:p-4 lg:h-full lg:min-h-0 lg:flex-1 lg:px-6 lg:py-3"
     >
       <style>{`
         @keyframes slayySneakerFloat {
@@ -257,7 +257,7 @@ export function FloatingSneakerStage({
             transform: translateY(0px) rotate(-6deg);
           }
           50% {
-            transform: translateY(-12px) rotate(-3.5deg);
+            transform: translateY(-10px) rotate(-3.5deg);
           }
         }
         @keyframes slayyShadowPulse {
@@ -286,24 +286,24 @@ export function FloatingSneakerStage({
       `}</style>
 
       {/* Top Metadata Strip */}
-      <div className="flex items-center justify-between px-5 sm:px-8">
-        <div>
+      <div className="flex shrink-0 items-center justify-between px-1 sm:px-2">
+        <div className="flex items-baseline gap-3">
           <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#171717]/45">
             Swipe The Stage · Floating Sneakers
           </p>
-          <p className="mt-0.5 font-mono text-xs text-[#171717]/60">
+          <p className="font-mono text-xs text-[#171717]/60">
             {formatCounter(safeActiveIndex)} / {formatCounter(products.length - 1)}
           </p>
         </div>
 
         {products.length > 1 && (
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="hidden items-center gap-1.5 sm:flex">
             <button
               type="button"
               onClick={() => scrollToSneaker(safeActiveIndex - 1)}
               disabled={safeActiveIndex === 0}
               aria-label="Previous sneaker"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#171717]/15 bg-white/80 text-[#171717] transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#171717]/15 bg-white/80 text-[#171717] transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -312,7 +312,7 @@ export function FloatingSneakerStage({
               onClick={() => scrollToSneaker(safeActiveIndex + 1)}
               disabled={safeActiveIndex === products.length - 1}
               aria-label="Next sneaker"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#171717]/15 bg-white/80 text-[#171717] transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#171717]/15 bg-white/80 text-[#171717] transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -321,73 +321,75 @@ export function FloatingSneakerStage({
       </div>
 
       {/* Horizontal Swipeable Floating Platform */}
-      <div
-        ref={trackRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowRight") {
-            scrollToSneaker(safeActiveIndex + 1);
-          } else if (event.key === "ArrowLeft") {
-            scrollToSneaker(safeActiveIndex - 1);
-          }
-        }}
-        tabIndex={0}
-        aria-label="Floating sneakers carousel"
-        style={{ scrollSnapType: "x mandatory" }}
-        className={`slayy-sneaker-scroll mt-4 flex snap-x snap-mandatory items-center overflow-x-auto px-[6vw] py-4 outline-none sm:px-[14vw] lg:px-[20%] ${
-          isDragging ? "cursor-grabbing select-none" : "cursor-grab"
-        }`}
-      >
-        {products.map((sneaker, index) => {
-          const isActive = index === safeActiveIndex;
+      <div className="flex min-h-0 flex-1 items-center">
+        <div
+          ref={trackRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowRight") {
+              scrollToSneaker(safeActiveIndex + 1);
+            } else if (event.key === "ArrowLeft") {
+              scrollToSneaker(safeActiveIndex - 1);
+            }
+          }}
+          tabIndex={0}
+          aria-label="Floating sneakers carousel"
+          style={{ scrollSnapType: "x mandatory" }}
+          className={`slayy-sneaker-scroll flex w-full snap-x snap-mandatory items-center overflow-x-auto px-[6vw] py-1 outline-none sm:px-[14vw] lg:px-[22%] ${
+            isDragging ? "cursor-grabbing select-none" : "cursor-grab"
+          }`}
+        >
+          {products.map((sneaker, index) => {
+            const isActive = index === safeActiveIndex;
 
-          return (
-            <div
-              key={sneaker.id}
-              ref={(node) => {
-                slideRefs.current[index] = node;
-              }}
-              onClick={() => {
-                if (!isActive && !dragRef.current.moved) {
-                  scrollToSneaker(index);
-                }
-              }}
-              style={{ scrollSnapAlign: "center" }}
-              className={`flex w-[86vw] max-w-[520px] shrink-0 snap-center flex-col items-center justify-center px-4 py-6 transition-all duration-500 ease-out sm:w-[70vw] lg:w-[60%] ${
-                isActive
-                  ? "scale-100 opacity-100"
-                  : "cursor-pointer scale-[0.86] opacity-40 hover:opacity-70"
-              }`}
-            >
-              <div className="relative flex h-56 w-full items-center justify-center sm:h-72">
-                <img
-                  src={sneaker.imageUrl}
-                  alt={sneaker.name}
-                  draggable={false}
-                  className={`max-h-full max-w-[88%] object-contain mix-blend-multiply select-none transition-transform duration-500 ${
-                    isActive ? "slayy-sneaker-float" : "rotate-0"
+            return (
+              <div
+                key={sneaker.id}
+                ref={(node) => {
+                  slideRefs.current[index] = node;
+                }}
+                onClick={() => {
+                  if (!isActive && !dragRef.current.moved) {
+                    scrollToSneaker(index);
+                  }
+                }}
+                style={{ scrollSnapAlign: "center" }}
+                className={`flex w-[84vw] max-w-[480px] shrink-0 snap-center flex-col items-center justify-center px-4 py-2 transition-all duration-500 ease-out sm:w-[66vw] lg:w-[56%] lg:py-1 ${
+                  isActive
+                    ? "scale-100 opacity-100"
+                    : "cursor-pointer scale-[0.84] opacity-40 hover:opacity-70"
+                }`}
+              >
+                <div className="relative flex h-44 w-full items-center justify-center sm:h-52 lg:h-[32vh] lg:max-h-[260px]">
+                  <img
+                    src={sneaker.imageUrl}
+                    alt={sneaker.name}
+                    draggable={false}
+                    className={`max-h-full max-w-[88%] object-contain mix-blend-multiply select-none transition-transform duration-500 ${
+                      isActive ? "slayy-sneaker-float" : "rotate-0"
+                    }`}
+                  />
+                </div>
+
+                {/* Dynamic Pulsing Ground Shadow */}
+                <div
+                  aria-hidden="true"
+                  className={`mt-1 h-4 w-44 rounded-[100%] bg-[#171717] blur-md sm:w-56 ${
+                    isActive ? "slayy-shadow-pulse" : "opacity-10"
                   }`}
                 />
               </div>
-
-              {/* Dynamic Pulsing Ground Shadow */}
-              <div
-                aria-hidden="true"
-                className={`mt-2 h-5 w-48 rounded-[100%] bg-[#171717] blur-md sm:w-64 ${
-                  isActive ? "slayy-shadow-pulse" : "opacity-10"
-                }`}
-              />
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
       {/* Synced Thumbnail Strip */}
       {products.length > 1 && (
-        <div className="mx-auto mt-2 flex max-w-2xl items-center justify-center gap-2.5 overflow-x-auto px-5 py-1">
+        <div className="mx-auto mt-1 flex max-w-2xl shrink-0 items-center justify-center gap-2 overflow-x-auto px-2 py-0.5">
           {products.map((sneaker, index) => {
             const isCurrent = index === safeActiveIndex;
             return (
@@ -397,7 +399,7 @@ export function FloatingSneakerStage({
                 onClick={() => scrollToSneaker(index)}
                 aria-label={`View ${sneaker.name}`}
                 aria-current={isCurrent ? "true" : undefined}
-                className={`flex h-14 w-16 shrink-0 items-center justify-center rounded-xl border bg-[#F8F7F4] p-1.5 transition sm:h-16 sm:w-20 ${
+                className={`flex h-11 w-14 shrink-0 items-center justify-center rounded-xl border bg-[#F8F7F4] p-1 transition sm:h-12 sm:w-16 ${
                   isCurrent
                     ? "border-[#171717] ring-1 ring-[#171717]"
                     : "border-[#171717]/15 opacity-55 hover:opacity-90"
@@ -415,13 +417,13 @@ export function FloatingSneakerStage({
       )}
 
       {/* Active Sneaker Purchase Dock */}
-      <div className="mx-auto mt-5 max-w-xl px-5 sm:px-8">
-        <div className="rounded-3xl border border-[#171717]/10 bg-white/85 p-5 shadow-sm backdrop-blur-sm">
+      <div className="mx-auto mt-2 w-full max-w-xl shrink-0 px-1 sm:px-2">
+        <div className="rounded-2xl border border-[#171717]/10 bg-white/85 px-4 py-2.5 shadow-sm backdrop-blur-sm">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <Link
                 href={`/products/${activeSneaker.slug}`}
-                className="group inline-flex items-center gap-1.5 text-lg font-semibold tracking-tight text-[#171717] hover:underline sm:text-xl"
+                className="group inline-flex items-center gap-1.5 text-base font-semibold tracking-tight text-[#171717] hover:underline sm:text-lg"
               >
                 <span className="truncate">{activeSneaker.name}</span>
                 <ArrowUpRight
@@ -429,17 +431,17 @@ export function FloatingSneakerStage({
                   aria-hidden="true"
                 />
               </Link>
-              <p className="mt-0.5 line-clamp-1 text-xs text-[#171717]/65 sm:text-sm">
+              <p className="line-clamp-1 text-xs text-[#171717]/65">
                 {activeSneaker.description}
               </p>
             </div>
-            <p className="shrink-0 text-base font-semibold text-[#171717] sm:text-lg">
+            <p className="shrink-0 text-base font-semibold text-[#171717]">
               {formatPrice(activeSneaker.priceCents)}
             </p>
           </div>
 
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-1.5">
               {activeSneaker.variants.map((variant) => {
                 const isOutOfStock = variant.stock === 0;
                 const isSelected = activeVariantId === variant.id;
@@ -456,7 +458,7 @@ export function FloatingSneakerStage({
                         [activeSneaker.id]: variant.id,
                       }))
                     }
-                    className={`min-w-[2.6rem] rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`min-w-[2.3rem] rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
                       isOutOfStock
                         ? "cursor-not-allowed border-[#171717]/10 bg-[#171717]/5 text-[#171717]/30 line-through"
                         : isSelected
@@ -474,7 +476,7 @@ export function FloatingSneakerStage({
               type="button"
               disabled={activeVariant === undefined}
               onClick={handleAddActive}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F8F7F4] transition hover:bg-[#171717]/90 disabled:cursor-not-allowed disabled:bg-[#171717]/25"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#F8F7F4] transition hover:bg-[#171717]/90 disabled:cursor-not-allowed disabled:bg-[#171717]/25"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span>

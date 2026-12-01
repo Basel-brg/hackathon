@@ -276,7 +276,7 @@ export function HangingRailStage({
     <section
       data-testid="hanging-rail-stage"
       aria-label={`${CATEGORY_HEADING[category]} interactive stage`}
-      className="relative overflow-x-clip rounded-[2rem] border border-[#171717]/10 bg-[#F8F7F4] py-6 text-[#171717] sm:py-8"
+      className="relative flex flex-col justify-between overflow-x-clip rounded-[1.75rem] border border-[#171717]/10 bg-[#F8F7F4] p-3 text-[#171717] sm:p-4 lg:h-full lg:min-h-0 lg:flex-1 lg:px-6 lg:py-3"
     >
       <style>{`
         @keyframes pendulumSway {
@@ -313,24 +313,24 @@ export function HangingRailStage({
       `}</style>
 
       {/* Stage Header */}
-      <div className="flex items-center justify-between px-5 sm:px-8">
-        <div>
+      <div className="flex shrink-0 items-center justify-between px-1 sm:px-2">
+        <div className="flex items-baseline gap-3">
           <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#171717]/45">
             Swipe The Rail · {CATEGORY_HEADING[category]}
           </p>
-          <p className="mt-0.5 font-mono text-xs text-[#171717]/60">
+          <p className="font-mono text-xs text-[#171717]/60">
             {formatCounter(safeActiveIndex)} / {formatCounter(products.length - 1)}
           </p>
         </div>
 
         {products.length > 1 && (
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="hidden items-center gap-1.5 sm:flex">
             <button
               type="button"
               onClick={() => scrollToSlide(safeActiveIndex - 1)}
               disabled={safeActiveIndex === 0}
               aria-label="Previous garment on rail"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#171717]/15 bg-white/80 text-[#171717] transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#171717]/15 bg-white/80 text-[#171717] transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -339,7 +339,7 @@ export function HangingRailStage({
               onClick={() => scrollToSlide(safeActiveIndex + 1)}
               disabled={safeActiveIndex === products.length - 1}
               aria-label="Next garment on rail"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#171717]/15 bg-white/80 text-[#171717] transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#171717]/15 bg-white/80 text-[#171717] transition hover:bg-[#171717] hover:text-[#F8F7F4] disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -348,97 +348,99 @@ export function HangingRailStage({
       </div>
 
       {/* Horizontal Clothesline Rail + Suspended Garments */}
-      <div className="relative mt-5">
-        {/* Continuous minimalist top rail aligned with the real hanger hook (hidden for PANTS) */}
-        {category !== "PANTS" && (
+      <div className="mt-2 flex min-h-0 flex-1 flex-col justify-center">
+        <div className="relative w-full">
+          {/* Continuous minimalist top rail aligned with the real hanger hook (hidden for PANTS) */}
+          {category !== "PANTS" && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-[14px] z-0 flex items-center sm:top-[15px]"
+            >
+              <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
+              <div className="h-[3px] flex-1 bg-gradient-to-r from-[#171717]/40 via-[#171717]/90 to-[#171717]/40 shadow-[0_2px_8px_rgba(23,23,23,0.16)]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
+            </div>
+          )}
+
+          {/* Swipeable Snap Track */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-[14px] z-0 flex items-center sm:top-[16px]"
+            ref={trackRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={finishDrag}
+            onPointerCancel={finishDrag}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") {
+                scrollToSlide(safeActiveIndex + 1);
+              } else if (event.key === "ArrowLeft") {
+                scrollToSlide(safeActiveIndex - 1);
+              }
+            }}
+            tabIndex={0}
+            aria-label="Garments hanging on studio rail"
+            style={{ scrollSnapType: "x mandatory" }}
+            className={`slayy-rail-scroll relative z-10 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-[12vw] pb-1 pt-0 outline-none sm:gap-8 sm:px-[24vw] lg:px-[32%] ${
+              isDragging ? "cursor-grabbing select-none" : "cursor-grab"
+            }`}
           >
-            <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
-            <div className="h-[3px] flex-1 bg-gradient-to-r from-[#171717]/40 via-[#171717]/90 to-[#171717]/40 shadow-[0_2px_8px_rgba(23,23,23,0.16)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
-          </div>
-        )}
+            {products.map((product, index) => {
+              const isActive = index === safeActiveIndex;
 
-        {/* Swipeable Snap Track */}
-        <div
-          ref={trackRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={finishDrag}
-          onPointerCancel={finishDrag}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowRight") {
-              scrollToSlide(safeActiveIndex + 1);
-            } else if (event.key === "ArrowLeft") {
-              scrollToSlide(safeActiveIndex - 1);
-            }
-          }}
-          tabIndex={0}
-          aria-label="Garments hanging on studio rail"
-          style={{ scrollSnapType: "x mandatory" }}
-          className={`slayy-rail-scroll relative z-10 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-[12vw] pb-4 pt-0 outline-none sm:gap-8 sm:px-[24vw] lg:px-[30%] ${
-            isDragging ? "cursor-grabbing select-none" : "cursor-grab"
-          }`}
-        >
-          {products.map((product, index) => {
-            const isActive = index === safeActiveIndex;
-
-            return (
-              <div
-                key={product.id}
-                ref={(node) => {
-                  slideRefs.current[index] = node;
-                }}
-                onClick={() => {
-                  if (!isActive && !dragRef.current.moved) {
-                    scrollToSlide(index);
-                  }
-                }}
-                style={{ scrollSnapAlign: "center", transformOrigin: "50% 14px" }}
-                className={`w-[72vw] max-w-[330px] shrink-0 snap-center transition-all duration-500 ease-out sm:w-[46vw] lg:w-[320px] ${
-                  isActive
-                    ? "scale-100 opacity-100"
-                    : "cursor-pointer scale-[0.88] opacity-60 hover:opacity-85"
-                }`}
-              >
+              return (
                 <div
-                  key={
+                  key={product.id}
+                  ref={(node) => {
+                    slideRefs.current[index] = node;
+                  }}
+                  onClick={() => {
+                    if (!isActive && !dragRef.current.moved) {
+                      scrollToSlide(index);
+                    }
+                  }}
+                  style={{ scrollSnapAlign: "center", transformOrigin: "50% 14px" }}
+                  className={`w-[68vw] max-w-[290px] shrink-0 snap-center transition-all duration-500 ease-out sm:w-[42vw] lg:w-[270px] xl:w-[290px] ${
                     isActive
-                      ? `${product.id}-sway-${swayCycle}`
-                      : `${product.id}-idle`
-                  }
-                  className={
-                    isActive && category !== "PANTS"
-                      ? "slayy-pendulum-active flex flex-col items-center"
-                      : "flex flex-col items-center"
-                  }
+                      ? "scale-100 opacity-100"
+                      : "cursor-pointer scale-[0.86] opacity-55 hover:opacity-85"
+                  }`}
                 >
-                  {/* Garment Photo — real hanger hook inside image rides directly on the rail */}
-                  <div className="flex aspect-[3/4] w-full items-start justify-center px-2 pb-2">
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name}
-                      draggable={false}
-                      className="h-full w-full object-contain object-top mix-blend-multiply select-none"
-                    />
+                  <div
+                    key={
+                      isActive
+                        ? `${product.id}-sway-${swayCycle}`
+                        : `${product.id}-idle`
+                    }
+                    className={
+                      isActive && category !== "PANTS"
+                        ? "slayy-pendulum-active flex flex-col items-center"
+                        : "flex flex-col items-center"
+                    }
+                  >
+                    {/* Garment Photo — real hanger hook inside image rides directly on the rail */}
+                    <div className="flex h-[42vh] max-h-[340px] w-full items-start justify-center px-2 pb-1 lg:h-[42vh] lg:max-h-[330px]">
+                      <img
+                        src={product.imageUrl}
+                        alt={product.name}
+                        draggable={false}
+                        className="h-full w-full object-contain object-top mix-blend-multiply select-none"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {/* Active Garment Detail & Quick Add Dock */}
-      <div className="mx-auto mt-2 max-w-xl px-5 sm:px-8">
-        <div className="rounded-3xl border border-[#171717]/10 bg-white/85 p-5 shadow-sm backdrop-blur-sm">
+      <div className="mx-auto mt-2 w-full max-w-xl shrink-0 px-1 sm:px-2">
+        <div className="rounded-2xl border border-[#171717]/10 bg-white/85 px-4 py-2.5 shadow-sm backdrop-blur-sm">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <Link
                 href={`/products/${activeProduct.slug}`}
-                className="group inline-flex items-center gap-1.5 text-lg font-semibold tracking-tight text-[#171717] hover:underline sm:text-xl"
+                className="group inline-flex items-center gap-1.5 text-base font-semibold tracking-tight text-[#171717] hover:underline sm:text-lg"
               >
                 <span className="truncate">{activeProduct.name}</span>
                 <ArrowUpRight
@@ -446,18 +448,18 @@ export function HangingRailStage({
                   aria-hidden="true"
                 />
               </Link>
-              <p className="mt-0.5 line-clamp-1 text-xs text-[#171717]/65 sm:text-sm">
+              <p className="line-clamp-1 text-xs text-[#171717]/65">
                 {activeProduct.description}
               </p>
             </div>
-            <p className="shrink-0 text-base font-semibold text-[#171717] sm:text-lg">
+            <p className="shrink-0 text-base font-semibold text-[#171717]">
               {formatPrice(activeProduct.priceCents)}
             </p>
           </div>
 
           {/* Quick Size Picker */}
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-1.5">
               {activeProduct.variants.map((variant) => {
                 const isOutOfStock = variant.stock === 0;
                 const isSelected = activeVariantId === variant.id;
@@ -474,7 +476,7 @@ export function HangingRailStage({
                         [activeProduct.id]: variant.id,
                       }))
                     }
-                    className={`min-w-[2.6rem] rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`min-w-[2.3rem] rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
                       isOutOfStock
                         ? "cursor-not-allowed border-[#171717]/10 bg-[#171717]/5 text-[#171717]/30 line-through"
                         : isSelected
@@ -492,7 +494,7 @@ export function HangingRailStage({
               type="button"
               disabled={activeVariant === undefined}
               onClick={handleAddActive}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F8F7F4] transition hover:bg-[#171717]/90 disabled:cursor-not-allowed disabled:bg-[#171717]/25"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#F8F7F4] transition hover:bg-[#171717]/90 disabled:cursor-not-allowed disabled:bg-[#171717]/25"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
@@ -504,7 +506,7 @@ export function HangingRailStage({
 
         {/* Rail Position Dots */}
         {products.length > 1 && (
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
             {products.map((product, index) => {
               const isCurrent = index === safeActiveIndex;
               return (
@@ -514,10 +516,10 @@ export function HangingRailStage({
                   onClick={() => scrollToSlide(index)}
                   aria-label={`Select ${product.name}`}
                   aria-current={isCurrent ? "true" : undefined}
-                  className={`h-2 rounded-full transition-all ${
+                  className={`h-1.5 rounded-full transition-all ${
                     isCurrent
-                      ? "w-7 bg-[#171717]"
-                      : "w-2 bg-[#171717]/20 hover:bg-[#171717]/45"
+                      ? "w-6 bg-[#171717]"
+                      : "w-1.5 bg-[#171717]/20 hover:bg-[#171717]/45"
                   }`}
                 />
               );
