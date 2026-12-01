@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+dist/
+
+# Environment variables
+.env*
+!.env.example
+
+# Prisma / local artifacts
+prisma/*.db
+prisma/*.db-journal
+
+# Tooling & logs
+.superpowers/
+firebase-debug*.log
+firestore-debug*.log
+ui-debug*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+tsconfig.tsbuildinfo
