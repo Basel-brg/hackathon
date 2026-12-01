@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AuthProvider } from "@/modules/auth/AuthProvider";
+import { NavAuthLinks } from "@/modules/auth/NavAuthLinks";
 import { CartProvider } from "@/modules/cart/CartProvider";
 import { CartDrawer, CartToggleButton } from "@/modules/cart/CartDrawer";
 import "./globals.css";
@@ -19,8 +20,6 @@ interface NavItem {
 const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Try the Look" },
   { href: "/shop", label: "Shop" },
-  { href: "/account", label: "Account" },
-  { href: "/admin", label: "Admin" },
 ];
 
 export default function RootLayout({
@@ -54,6 +53,7 @@ export default function RootLayout({
                       {item.label}
                     </Link>
                   ))}
+                  <NavAuthLinks />
                   <CartToggleButton className="whitespace-nowrap text-xs sm:text-sm" />
                 </nav>
               </div>
