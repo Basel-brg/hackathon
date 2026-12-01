@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const serverEnvSchema = z.object({
   DATABASE_URL: z.string().trim().min(1, "DATABASE_URL is required"),
-  DIRECT_URL: z.string().trim().optional(),
+  DATABASE_URL_UNPOOLED: z.string().trim().optional(),
   FIREBASE_PROJECT_ID: z.string().trim().min(1, "FIREBASE_PROJECT_ID is required"),
   FIREBASE_CLIENT_EMAIL: z.string().trim().optional(),
   FIREBASE_PRIVATE_KEY: z.string().optional(),
@@ -11,7 +11,7 @@ const serverEnvSchema = z.object({
 
 export interface ServerEnv {
   DATABASE_URL: string;
-  DIRECT_URL?: string;
+  DATABASE_URL_UNPOOLED?: string;
   FIREBASE_PROJECT_ID: string;
   FIREBASE_CLIENT_EMAIL?: string;
   FIREBASE_PRIVATE_KEY?: string;
