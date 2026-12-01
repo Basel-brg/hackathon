@@ -120,7 +120,7 @@ export default function AdminLooksPage() {
     setUploading(true);
     setFormError(null);
     try {
-      setModelImageUrl(await uploadCatalogImage(file));
+      setModelImageUrl(await uploadCatalogImage(file, { removeBackground: false }));
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Image upload failed");
     } finally {

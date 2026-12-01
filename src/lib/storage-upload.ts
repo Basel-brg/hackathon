@@ -1,5 +1,6 @@
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { getFirebaseStorage } from "@/lib/firebase-client";
+import { removeStudioBackgroundFile } from "@/lib/remove-background";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -46,17 +47,37 @@ function sanitizeUid(firebaseUid: string): string {
   return trimmed;
 }
 
-export async function uploadCatalogImage(file: File): Promise<string> {
+export interface CatalogUploadOptions {
+  /** Automatically strips studio backgrounds into a transparent PNG (default: true). */
+  removeBackground?: boolean;
+}
+
+export async function uploadCatalogImage(
+  file: File,
+  options: CatalogUploadOptions = {},
+): Promise<string> {
   validateFileSize(file);
   if (!isImageMime(file.type)) {
     throw new Error("Catalog images must be an image/* MIME type.");
   }
 
-  const safeName = sanitizeFileName(file.name);
+  let fileToUpload = file;
+  if (options.removeBackground !== false) {
+    try {
+      const processed = await removeStudioBackgroundFile(file);
+      if (processed.size > 0 && processed.size <= MAX_UPLOAD_BYTES) {
+        fileToUpload = processed;
+      }
+    } catch (err) {
+      console.warn("Auto background removal failed; uploading original image:", err);
+    }
+  }
+
+  const safeName = sanitizeFileName(fileToUpload.name);
   const path = `public/catalog/${Date.now()}-${safeName}`;
   const storageRef = ref(getFirebaseStorage(), path);
-  const snapshot = await uploadBytes(storageRef, file, {
-    contentType: file.type,
+  const snapshot = await uploadBytes(storageRef, fileToUpload, {
+    contentType: fileToUpload.type,
   });
 
   return getDownloadURL(snapshot.ref);
