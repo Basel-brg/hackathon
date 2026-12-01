@@ -613,7 +613,7 @@ export function TryTheLookHero({
   }
 
   return (
-    <section className="relative min-h-[calc(100dvh-3.5rem)] overflow-x-clip bg-[#F8F7F4] pb-24 text-[#171717] lg:flex lg:h-[calc(100dvh-3.5rem)] lg:flex-col lg:pb-0">
+    <section className="relative min-h-[calc(100dvh-64px)] overflow-x-clip bg-[#F8F7F4] pb-24 text-[#171717] lg:flex lg:h-[calc(100dvh-64px)] lg:flex-col lg:overflow-hidden lg:pb-0">
       <style>{`
         @keyframes slayyPinPulse {
           0% {
@@ -668,26 +668,26 @@ export function TryTheLookHero({
       </nav>
 
       {/* Main Above-The-Fold Workspace: Left Silhouette Rail + Spacious Carousel Stage */}
-      <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 px-0 py-4 lg:min-h-0 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-7 lg:px-8 lg:py-5 xl:grid-cols-[264px_minmax(0,1fr)]">
+      <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-3 px-0 py-3 lg:min-h-0 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6 lg:px-8 lg:py-3 xl:grid-cols-[256px_minmax(0,1fr)]">
         {/* Desktop Left Silhouette Rail (>= 1024px) */}
         <aside
           aria-label="Explore by silhouette"
-          className="hidden min-h-0 flex-col justify-between rounded-3xl border border-[#171717]/10 bg-white/60 p-4 backdrop-blur-sm lg:flex"
+          className="hidden min-h-0 flex-col justify-between rounded-3xl border border-[#171717]/10 bg-white/60 p-3.5 backdrop-blur-sm lg:flex"
         >
           <div className="min-h-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#171717]/45">
               Interactive Stages
             </p>
-            <h2 className="mt-1 text-base font-semibold tracking-tight text-[#171717]">
+            <h2 className="mt-0.5 text-sm font-semibold tracking-tight text-[#171717]">
               Explore by silhouette
             </h2>
 
-            <div className="mt-3.5 space-y-2">
+            <div className="mt-2.5 space-y-1.5">
               {SILHOUETTE_SHORTCUTS.map((item) => (
                 <Link
                   key={item.category}
                   href={`/shop?category=${item.category}&view=stage`}
-                  className="group flex items-center justify-between gap-2 rounded-2xl border border-[#171717]/10 bg-[#F8F7F4]/85 px-3.5 py-3 transition hover:border-[#171717] hover:bg-white"
+                  className="group flex items-center justify-between gap-2 rounded-2xl border border-[#171717]/10 bg-[#F8F7F4]/85 px-3 py-2.5 transition hover:border-[#171717] hover:bg-white"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#171717]">
@@ -706,10 +706,10 @@ export function TryTheLookHero({
             </div>
           </div>
 
-          <div className="mt-4 border-t border-[#171717]/10 pt-3.5">
+          <div className="mt-3 border-t border-[#171717]/10 pt-3">
             <Link
               href="/shop?view=grid"
-              className="inline-flex w-full items-center justify-between gap-2 rounded-2xl border border-[#171717]/15 bg-white px-3.5 py-2.5 text-xs font-semibold tracking-wide text-[#171717] transition hover:border-[#171717] hover:bg-[#171717] hover:text-[#F8F7F4]"
+              className="inline-flex w-full items-center justify-between gap-2 rounded-2xl border border-[#171717]/15 bg-white px-3 py-2 text-xs font-semibold tracking-wide text-[#171717] transition hover:border-[#171717] hover:bg-[#171717] hover:text-[#F8F7F4]"
             >
               <span className="inline-flex items-center gap-2">
                 <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -725,12 +725,16 @@ export function TryTheLookHero({
           {/* Compact Editorial Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-0">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#171717]/50">
                   SLAYY · Try The Look
                 </p>
                 <span className="font-mono text-xs text-[#171717]/50">
                   {formatIndex(activeIndex)} / {formatIndex(looks.length - 1)}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#171717] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F8F7F4]">
+                  <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
+                  <span>Save {activeLook.bundleDiscountPct}%</span>
                 </span>
               </div>
               <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -816,91 +820,74 @@ export function TryTheLookHero({
                     }}
                     onClick={() => handleSlideClick(index)}
                     style={{ scrollSnapAlign: "center" }}
-                    className={`relative aspect-[3/4] w-[82vw] max-w-[390px] shrink-0 snap-center transition-all duration-500 ease-out sm:w-[58vw] lg:h-[clamp(370px,64dvh,590px)] lg:w-auto lg:max-w-none ${
+                    className={`relative flex h-[clamp(390px,60dvh,540px)] w-[78vw] max-w-[380px] shrink-0 snap-center flex-col items-center justify-end transition-all duration-500 ease-out sm:h-[clamp(430px,62dvh,560px)] sm:w-[48vw] lg:h-[clamp(340px,62dvh,560px)] lg:w-[340px] xl:w-[380px] ${
                       isActive
                         ? "cursor-pointer scale-100 opacity-100"
-                        : "cursor-pointer scale-[0.86] opacity-45 hover:opacity-75"
+                        : "cursor-pointer scale-[0.84] opacity-40 hover:opacity-75"
                     }`}
                   >
-                    <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] bg-[#ECEAE4] shadow-[0_24px_60px_-24px_rgba(23,23,23,0.24)]">
-                      <img
-                        src={look.modelImageUrl}
-                        alt={look.title}
-                        draggable={false}
-                        className="h-full w-full object-cover object-top select-none"
-                      />
+                    <div className="relative flex h-full w-full flex-col items-center justify-end pb-3">
+                      <div className="relative inline-flex h-full max-w-full items-end justify-center">
+                        <img
+                          src={look.modelImageUrl}
+                          alt={look.title}
+                          draggable={false}
+                          className="block h-full w-auto max-w-full object-contain object-bottom mix-blend-multiply select-none"
+                        />
 
-                      {/* Subtle bottom gradient for caption legibility */}
+                        {/* Interactive Pulsing Pins locked to rendered model bounds */}
+                        {isActive &&
+                          look.items.map((item) => {
+                            const isPinHighlighted =
+                              highlightedItemId === item.id;
+                            const pinLeft = `${clampPercent(item.pinX)}%`;
+                            const pinTop = `${clampPercent(item.pinY)}%`;
+
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  handlePinClick(item.id);
+                                }}
+                                onMouseEnter={() =>
+                                  setHighlightedItemId(item.id)
+                                }
+                                onMouseLeave={() => setHighlightedItemId(null)}
+                                style={{ left: pinLeft, top: pinTop }}
+                                aria-label={`View ${item.product.name} (${formatPrice(item.product.priceCents)})`}
+                                className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 focus:outline-none"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="slayy-pin-pulse absolute inset-0 rounded-full bg-[#171717]/20"
+                                />
+                                <span
+                                  className={`relative flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] shadow-md transition-all duration-200 ${
+                                    isPinHighlighted
+                                      ? "scale-110 border-[#171717] bg-[#171717] text-[#F8F7F4]"
+                                      : "border-[#171717]/20 bg-[#F8F7F4]/95 text-[#171717] group-hover:scale-105 group-hover:bg-[#171717] group-hover:text-[#F8F7F4]"
+                                  }`}
+                                >
+                                  <Plus
+                                    className="h-3 w-3 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="hidden sm:inline">VIEW</span>
+                                </span>
+                              </button>
+                            );
+                          })}
+                      </div>
+
+                      {/* Subtle studio floor shadow beneath model */}
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#171717]/50 via-[#171717]/15 to-transparent"
+                        className={`-mt-2 h-3.5 w-36 rounded-[100%] bg-[#171717] blur-md transition-opacity duration-500 sm:w-44 ${
+                          isActive ? "opacity-15" : "opacity-5"
+                        }`}
                       />
-
-                      {/* Bundle badge */}
-                      <div className="pointer-events-none absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#F8F7F4]/92 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] backdrop-blur-sm">
-                        <span>{formatIndex(index)}</span>
-                        <span className="text-[#171717]/35">·</span>
-                        <span>Save {look.bundleDiscountPct}%</span>
-                      </div>
-
-                      {/* Interactive Pulsing Pins on Active Look */}
-                      {isActive &&
-                        look.items.map((item) => {
-                          const isPinHighlighted =
-                            highlightedItemId === item.id;
-                          const pinLeft = `${clampPercent(item.pinX)}%`;
-                          const pinTop = `${clampPercent(item.pinY)}%`;
-
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handlePinClick(item.id);
-                              }}
-                              onMouseEnter={() => setHighlightedItemId(item.id)}
-                              onMouseLeave={() => setHighlightedItemId(null)}
-                              style={{ left: pinLeft, top: pinTop }}
-                              aria-label={`View ${item.product.name} (${formatPrice(item.product.priceCents)})`}
-                              className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 focus:outline-none"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="slayy-pin-pulse absolute inset-0 rounded-full bg-[#F8F7F4]"
-                              />
-                              <span
-                                className={`relative flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] shadow-lg transition-all duration-200 ${
-                                  isPinHighlighted
-                                    ? "scale-110 border-[#F8F7F4] bg-[#171717] text-[#F8F7F4]"
-                                    : "border-[#171717]/15 bg-[#F8F7F4]/95 text-[#171717] group-hover:scale-105 group-hover:bg-[#171717] group-hover:text-[#F8F7F4]"
-                                }`}
-                              >
-                                <Plus
-                                  className="h-3 w-3 shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span className="hidden sm:inline">VIEW</span>
-                              </span>
-                            </button>
-                          );
-                        })}
-
-                      {/* Slide caption inside image bottom */}
-                      <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-2 text-[#F8F7F4]">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold">
-                            {look.title}
-                          </p>
-                          <p className="text-xs text-[#F8F7F4]/85">
-                            {look.items.length}{" "}
-                            {look.items.length === 1 ? "piece" : "pieces"} ·{" "}
-                            {isActive
-                              ? "Click look or + pin to shop"
-                              : "Click to focus"}
-                          </p>
-                        </div>
-                      </div>
                     </div>
                   </div>
                 );

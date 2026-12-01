@@ -168,51 +168,62 @@ export function CatalogExplorer({
     syncShopUrl(selectedCategory, view);
   };
 
+  const isStageLockedViewport =
+    status === "ready" &&
+    filteredProducts.length > 0 &&
+    effectiveView === "stage";
+
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 text-[#171717] sm:px-6 lg:px-10 lg:py-8">
-      {/* Header + Controls */}
-      <div className="flex flex-col gap-5 border-b border-[#171717]/10 pb-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#171717]/50">
-              SLAYY · Studio Catalog
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Shop the Collection
+    <div
+      className={`mx-auto max-w-[1440px] px-4 py-3 text-[#171717] sm:px-6 lg:px-8 ${
+        isStageLockedViewport
+          ? "lg:flex lg:h-[calc(100dvh-64px)] lg:flex-col lg:overflow-hidden lg:py-2.5"
+          : "lg:py-4"
+      }`}
+    >
+      {/* Compact Single-Row Desktop Header + Controls */}
+      <div className="flex shrink-0 flex-col gap-2.5 border-b border-[#171717]/10 pb-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:pb-2.5">
+        <div className="flex items-center justify-between gap-3 lg:shrink-0">
+          <div className="flex items-baseline gap-2.5">
+            <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
+              Shop
             </h1>
+            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.22em] text-[#171717]/45 xl:inline">
+              SLAYY · Studio
+            </span>
           </div>
 
-          {/* Interactive Stage <-> Grid View Toggle */}
+          {/* Mobile / Tablet Stage <-> Grid Toggle */}
           <div
             role="group"
             aria-label="Catalog display mode"
-            className="inline-flex self-start rounded-full border border-[#171717]/15 bg-white/80 p-1 sm:self-auto"
+            className="inline-flex rounded-full border border-[#171717]/15 bg-white/80 p-0.5 lg:hidden"
           >
             <button
               type="button"
               onClick={() => handleSelectView("stage")}
               aria-pressed={effectiveView === "stage"}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition ${
                 effectiveView === "stage"
                   ? "bg-[#171717] text-[#F8F7F4]"
                   : "text-[#171717]/70 hover:text-[#171717]"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Stage View</span>
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              <span>Stage</span>
             </button>
             <button
               type="button"
               onClick={() => handleSelectView("grid")}
               aria-pressed={effectiveView === "grid"}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition ${
                 effectiveView === "grid"
                   ? "bg-[#171717] text-[#F8F7F4]"
                   : "text-[#171717]/70 hover:text-[#171717]"
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Grid View</span>
+              <LayoutGrid className="h-3 w-3" aria-hidden="true" />
+              <span>Grid</span>
             </button>
           </div>
         </div>
@@ -221,7 +232,7 @@ export function CatalogExplorer({
         <div
           role="tablist"
           aria-label="Product categories"
-          className="flex items-center gap-2 overflow-x-auto pb-1"
+          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto"
         >
           {CATEGORY_TABS.map((tab) => {
             const isSelected = selectedCategory === tab.value;
@@ -233,7 +244,7 @@ export function CatalogExplorer({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => handleSelectCategory(tab.value)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
                   isSelected
                     ? "border-[#171717] bg-[#171717] text-[#F8F7F4]"
                     : "border-[#171717]/15 bg-white/75 text-[#171717]/75 hover:border-[#171717] hover:text-[#171717]"
@@ -253,10 +264,50 @@ export function CatalogExplorer({
             );
           })}
         </div>
+
+        {/* Desktop Interactive Stage <-> Grid View Toggle */}
+        <div
+          role="group"
+          aria-label="Catalog display mode"
+          className="hidden shrink-0 rounded-full border border-[#171717]/15 bg-white/80 p-0.5 lg:inline-flex"
+        >
+          <button
+            type="button"
+            onClick={() => handleSelectView("stage")}
+            aria-pressed={effectiveView === "stage"}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+              effectiveView === "stage"
+                ? "bg-[#171717] text-[#F8F7F4]"
+                : "text-[#171717]/70 hover:text-[#171717]"
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Stage View</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSelectView("grid")}
+            aria-pressed={effectiveView === "grid"}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+              effectiveView === "grid"
+                ? "bg-[#171717] text-[#F8F7F4]"
+                : "text-[#171717]/70 hover:text-[#171717]"
+            }`}
+          >
+            <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Grid View</span>
+          </button>
+        </div>
       </div>
 
       {/* Main Content Area (4 States: Loading, Error + Retry, Empty, Success) */}
-      <div className="mt-6">
+      <div
+        className={
+          isStageLockedViewport
+            ? "mt-2.5 flex min-h-0 flex-1 flex-col"
+            : "mt-4"
+        }
+      >
         {status === "loading" && (
           <div
             aria-label="Loading catalog"

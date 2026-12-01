@@ -57,7 +57,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   }
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-[#F8F7F4] text-[#171717]">
+    <main className="min-h-[calc(100dvh-64px)] overflow-x-clip bg-[#F8F7F4] text-[#171717]">
       <CatalogExplorer
         products={products}
         initialCategory={initialCategory}
