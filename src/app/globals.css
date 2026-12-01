@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-ink: #171717;
+  --color-muted: #737373;
+  --color-line: #e5e3de;
+}
+
+.cutout-blend {
+  mix-blend-mode: multiply;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pendulumSway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.animate-pendulum {
+  transform-origin: top center;
+  animation: pendulumSway 4.8s ease-in-out infinite;
+}
+
+@keyframes sneakerFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1.5deg);
+  }
+}
+
+.animate-sneaker-float {
+  animation: sneakerFloat 3.8s ease-in-out infinite;
+}
+
+@keyframes pinPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.animate-pin-pulse {
+  animation: pinPulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
