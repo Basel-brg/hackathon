@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum Category {
+  HOODIE
+  TEE
+  PANTS
+  SNEAKER
+}
+
+enum PaymentMethod {
+  COD
+  IBAN
+}
+
+enum PaymentStatus {
+  PENDING_COD
+  WAITING_REVIEW
+  PAID
+  REJECTED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id          String   @id @default(uuid())
+  firebaseUid String   @unique
+  email       String   @unique
+  name        String?
+  role        Role     @default(CUSTOMER)
+  orders      Order[]
+  createdAt   DateTime @default(now())
+}
+
+model Product {
+  id                 String           @id @default(uuid())
+  slug               String           @unique
+  name               String
+  description        String
+  category           Category
+  priceCents         Int
+  imageUrl           String
+  secondaryImageUrls String[]         @default([])
+  isActive           Boolean          @default(true)
+  variants           ProductVariant[]
+  lookItems          LookItem[]
+  orderItems         OrderItem[]
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+}
+
+model ProductVariant {
+  id         String      @id @default(uuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size       String
+  stock      Int         @default(0)
+  orderItems OrderItem[]
+
+  @@unique([productId, size])
+}
+
+model Look {
+  id                String     @id @default(uuid())
+  slug              String     @unique
+  title             String
+  subtitle          String?
+  modelImageUrl     String
+  bundleDiscountPct Int        @default(10)
+  sortOrder         Int        @default(0)
+  isActive          Boolean    @default(true)
+  items             LookItem[]
+  createdAt         DateTime   @default(now())
+}
+
+model LookItem {
+  id        String  @id @default(uuid())
+  lookId    String
+  look      Look    @relation(fields: [lookId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  pinX      Float
+  pinY      Float
+  sortOrder Int     @default(0)
+}
+
+model Order {
+  id              String        @id @default(uuid())
+  orderNumber     String        @unique
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  paymentMethod   PaymentMethod
+  paymentStatus   PaymentStatus
+  orderStatus     OrderStatus   @default(PENDING)
+  dekontUrl       String?
+  paymentNote     String?
+  subtotalCents   Int
+  discountCents   Int
+  totalCents      Int
+  stockRestored   Boolean       @default(false)
+  shippingName    String
+  shippingPhone   String
+  shippingAddress String
+  shippingCity    String
+  items           OrderItem[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model OrderItem {
+  id                  String         @id @default(uuid())
+  orderId             String
+  order               Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId           String
+  product             Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variantId           String
+  variant             ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  productNameSnapshot String
+  sizeSnapshot        String
+  unitPriceCents      Int
+  quantity            Int
+  lookBundleId        String?
+}

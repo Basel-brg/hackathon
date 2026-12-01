@@ -1,0 +1,164 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: order_tracking
+    // Document ID: {orderId} (matches the canonical PostgreSQL/server order ID)
+    // Writer: Server-only via firebase-admin (clients NEVER write to this collection)
+    // Fields:
+    //   - orderId: string (required, 1..128 chars, matches document ID)
+    //   - orderNumber: string (required, 1..64 chars)
+    //   - firebaseUid: string (required, 1..128 chars, owning customer's Firebase Auth UID)
+    //   - orderStatus: string (required, 1..64 chars)
+    //   - paymentMethod: string (required, 1..64 chars)
+    //   - paymentStatus: string (required, 1..64 chars)
+    //   - paymentNote: string | null (required key, nullable, max 1000 chars when string)
+    //   - updatedAt: string (required, ISO 8601 timestamp string, 1..64 chars)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated via Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user holds the ADMIN custom claim
+    function isAdmin() {
+      return isAuthenticated() &&
+        request.auth.token.role == 'ADMIN';
+    }
+
+    // Check if user owns the resource by UID argument
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user owns the existing order_tracking document
+    function isOrderTrackingOwner() {
+      return isAuthenticated() &&
+        resource != null &&
+        resource.data.firebaseUid is string &&
+        resource.data.firebaseUid == request.auth.uid;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('firebaseUid' in request.resource.data) ||
+        request.resource.data.firebaseUid == request.auth.uid;
+    }
+
+    // Ensure UID field is not modified on update
+    function uidNotModified() {
+      return !('firebaseUid' in request.resource.data) ||
+        request.resource.data.firebaseUid == resource.data.firebaseUid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string length within inclusive bounds
+    function validStringLength(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    // Validate nullable string within max length
+    function isValidNullableString(value, maxLen) {
+      return value == null ||
+        (value is string && value.size() <= maxLen);
+    }
+
+    // Validate ISO 8601 date string format (YYYY-MM-DDTHH:MM:SS...)
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 64 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    // Canonical schema validator for order_tracking/{orderId}.
+    // Note: Client writes to order_tracking are unconditionally denied below;
+    // this validator documents and enforces the server-mirror schema contract.
+    function isValidOrderTracking(data, orderId) {
+      return hasOnlyAllowedFields([
+          'orderId',
+          'orderNumber',
+          'firebaseUid',
+          'orderStatus',
+          'paymentMethod',
+          'paymentStatus',
+          'paymentNote',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'orderId',
+          'orderNumber',
+          'firebaseUid',
+          'orderStatus',
+          'paymentMethod',
+          'paymentStatus',
+          'paymentNote',
+          'updatedAt'
+        ]) &&
+        validStringLength(data.orderId, 1, 128) &&
+        data.orderId == orderId &&
+        validStringLength(data.orderNumber, 1, 64) &&
+        validStringLength(data.firebaseUid, 1, 128) &&
+        validStringLength(data.orderStatus, 1, 64) &&
+        validStringLength(data.paymentMethod, 1, 64) &&
+        validStringLength(data.paymentStatus, 1, 64) &&
+        isValidNullableString(data.paymentNote, 1000) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Real-time order tracking mirror (server-maintained via firebase-admin).
+    match /order_tracking/{orderId} {
+      // Single-document reads: authenticated owner or ADMIN custom claim only.
+      allow get: if isAuthenticated() &&
+        (isOrderTrackingOwner() || isAdmin());
+
+      // Collection queries: authenticated users querying their own firebaseUid
+      // (e.g., where('firebaseUid', '==', request.auth.uid)) or ADMIN custom claim.
+      allow list: if isAuthenticated() &&
+        (resource.data.firebaseUid == request.auth.uid || isAdmin());
+
+      // Server-only mirror: clients must never create, update, or delete documents.
+      allow create, update, delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    // Deny all reads and writes on every other path by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
