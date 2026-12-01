@@ -54,7 +54,7 @@ export default function RootLayout({
                     </Link>
                   ))}
                   <NavAuthLinks />
-                  <CartToggleButton />
+                  <CartToggleButton className="whitespace-nowrap text-xs sm:text-sm" />
                 </nav>
               </div>
             </header>

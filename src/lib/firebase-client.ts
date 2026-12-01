@@ -20,6 +20,13 @@ function getFirebaseConfig(): FirebaseOptions {
   };
 }
 
+export function hasFirebaseClientConfig(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY &&
+      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  );
+}
+
 let cachedApp: FirebaseApp | undefined;
 let cachedAuth: Auth | undefined;
 let cachedDb: Firestore | undefined;

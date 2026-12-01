@@ -21,7 +21,7 @@ import {
 } from "firebase/auth";
 import type { User as FirebaseUser } from "firebase/auth";
 import { fetchJson } from "@/lib/api-client";
-import { getFirebaseAuth } from "@/lib/firebase-client";
+import { getFirebaseAuth, hasFirebaseClientConfig } from "@/lib/firebase-client";
 import type { AppUser } from "./auth.types";
 
 export interface AuthContextValue {
@@ -68,6 +68,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    if (!hasFirebaseClientConfig()) {
+      console.warn(
+        "Firebase client config is missing in .env.local; running storefront in guest mode.",
+      );
+      setLoading(false);
+      return;
+    }
+
     const auth = getFirebaseAuth();
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (!firebaseUser) {
