@@ -300,7 +300,7 @@ export function HangingRailStage({
           }
         }
         .slayy-pendulum-active {
-          transform-origin: top center;
+          transform-origin: 50% 22px;
           animation: pendulumSway 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .slayy-rail-scroll::-webkit-scrollbar {
@@ -349,14 +349,14 @@ export function HangingRailStage({
 
       {/* Horizontal Clothesline Rail + Suspended Garments */}
       <div className="relative mt-5">
-        {/* Continuous minimalist top rail */}
+        {/* Continuous minimalist top rail aligned with the real hanger hook inside each photo */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-3 z-10 flex items-center"
+          className="pointer-events-none absolute inset-x-0 top-[22px] z-0 flex items-center sm:top-[24px]"
         >
-          <span className="h-3 w-3 rounded-full bg-[#171717]/80" />
-          <div className="h-[3px] flex-1 bg-gradient-to-r from-[#171717]/50 via-[#171717] to-[#171717]/50 shadow-[0_2px_8px_rgba(23,23,23,0.18)]" />
-          <span className="h-3 w-3 rounded-full bg-[#171717]/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
+          <div className="h-[3px] flex-1 bg-gradient-to-r from-[#171717]/40 via-[#171717]/90 to-[#171717]/40 shadow-[0_2px_8px_rgba(23,23,23,0.16)]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
         </div>
 
         {/* Swipeable Snap Track */}
@@ -376,7 +376,7 @@ export function HangingRailStage({
           tabIndex={0}
           aria-label="Garments hanging on studio rail"
           style={{ scrollSnapType: "x mandatory" }}
-          className={`slayy-rail-scroll flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-[12vw] pb-4 pt-3 outline-none sm:gap-8 sm:px-[24vw] lg:px-[30%] ${
+          className={`slayy-rail-scroll relative z-10 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-[12vw] pb-4 pt-0 outline-none sm:gap-8 sm:px-[24vw] lg:px-[30%] ${
             isDragging ? "cursor-grabbing select-none" : "cursor-grab"
           }`}
         >
@@ -394,11 +394,11 @@ export function HangingRailStage({
                     scrollToSlide(index);
                   }
                 }}
-                style={{ scrollSnapAlign: "center" }}
+                style={{ scrollSnapAlign: "center", transformOrigin: "50% 22px" }}
                 className={`w-[72vw] max-w-[330px] shrink-0 snap-center transition-all duration-500 ease-out sm:w-[46vw] lg:w-[320px] ${
                   isActive
                     ? "scale-100 opacity-100"
-                    : "cursor-pointer scale-[0.86] opacity-55 hover:opacity-80"
+                    : "cursor-pointer scale-[0.88] opacity-60 hover:opacity-85"
                 }`}
               >
                 <div
@@ -413,34 +413,13 @@ export function HangingRailStage({
                       : "flex flex-col items-center"
                   }
                 >
-                  {/* Minimalist Hanger Hook + Bar SVG */}
-                  <svg
-                    viewBox="0 0 180 56"
-                    className="-mt-1 h-12 w-36 text-[#171717]/80 sm:h-14 sm:w-44"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M90 4 C90 0, 98 0, 98 7 C98 13, 90 15, 90 22"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M90 22 L18 50 C14 51.5 16 54 20 54 L160 54 C164 54 166 51.5 162 50 Z"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-
-                  {/* Garment Cutout */}
-                  <div className="-mt-3 flex aspect-[4/5] w-full items-center justify-center rounded-2xl bg-[#F8F7F4] px-3 pb-3">
+                  {/* Garment Photo — real hanger hook inside image rides directly on the rail */}
+                  <div className="flex aspect-[3/4] w-full items-start justify-center px-2 pb-2">
                     <img
                       src={product.imageUrl}
                       alt={product.name}
                       draggable={false}
-                      className="h-full w-full object-contain mix-blend-multiply select-none"
+                      className="h-full w-full object-contain object-top mix-blend-multiply select-none"
                     />
                   </div>
                 </div>
