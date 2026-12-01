@@ -1,8 +1,8 @@
-# Try the Look E-Commerce Implementation Plan
+# SLAYY — Try the Look E-Commerce Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a full-stack interactive "Try the Look" fashion store with swipeable hanging-clothesline and floating-sneaker stages, grid-view toggle, Firebase Auth + Cloud Storage (`Dekont` IBAN receipts & catalog images), atomic Neon PostgreSQL/Prisma inventory & bundle checkout, real-time Firestore order tracking, and a full Admin Dashboard within 4 hours across 4 developers.
+**Goal:** Build **SLAYY**, a full-stack interactive "Try the Look" fashion store with swipeable hanging-clothesline and floating-sneaker stages, grid-view toggle, Firebase Auth + Cloud Storage (`Dekont` IBAN receipts & catalog images), atomic Neon PostgreSQL/Prisma inventory & bundle checkout, real-time Firestore order tracking, and a full Admin Dashboard within 4 hours across 4 developers.
 
 **Architecture:** A unified Next.js 16 App Router application deployed on Firebase App Hosting (`Blaze`), backed by Neon PostgreSQL via Prisma as the single source of truth for users, catalog, variants, looks, and transactional orders. Firebase Client & Admin SDKs provide authentication (`Bearer` ID token verified server-side), Cloud Storage uploads (catalog images + private IBAN `Dekont` receipts), and a lightweight Firestore `order_tracking/{orderId}` mirror for real-time status updates via `onSnapshot`.
 

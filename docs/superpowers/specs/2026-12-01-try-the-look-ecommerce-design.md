@@ -1,5 +1,6 @@
-# وثيقة التصميم المعماري: متجر «Try the Look» التفاعلي للأزياء
+# وثيقة التصميم المعماري: متجر «SLAYY» التفاعلي للأزياء (Try the Look)
 
+- **اسم العلامة التجارية:** **SLAYY**
 - **التاريخ:** 2026-12-01
 - **الفريق والوقت:** 4 مطورين (قائد تقني + 3 أعضاء) — مدة الهاكاثون **4 ساعات**
 - **المستودع:** `Basel-brg/hackathon`
@@ -92,7 +93,7 @@
 - **`Look`:** `id` (UUID), `slug` (Unique), `title` (مثل `01 · Studio Day`), `subtitle`, `modelImageUrl`, `bundleDiscountPct` (Int — افتراضياً `10`), `sortOrder` (Int), `isActive` (Boolean).
 - **`LookItem`:** `id` (UUID), `lookId` (FK), `productId` (FK), `pinX` (Float: `0–100%`), `pinY` (Float: `0–100%`), `sortOrder` (Int).
 - **`Order`:**
-  - `id` (UUID), `orderNumber` (Readable مثلاً `ATL-1001`), `userId` (FK),
+  - `id` (UUID), `orderNumber` (Readable مثلاً `SLY-1001`), `userId` (FK),
   - `paymentMethod` (`COD | IBAN`),
   - `paymentStatus` (`PENDING_COD | WAITING_REVIEW | PAID | REJECTED`),
   - `orderStatus` (`PENDING | CONFIRMED | SHIPPED | DELIVERED | CANCELLED`),
