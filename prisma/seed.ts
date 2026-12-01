@@ -35,269 +35,399 @@ interface SeedLook {
   items: SeedLookItem[];
 }
 
-const PRODUCTS: readonly SeedProduct[] = [
+const CLOTHING_SIZES: SeedVariant[] = [
+  { size: "S", stock: 5 },
+  { size: "M", stock: 8 },
+  { size: "L", stock: 6 },
+  { size: "XL", stock: 4 },
+];
+
+const SNEAKER_SIZES: SeedVariant[] = [
+  { size: "40", stock: 4 },
+  { size: "41", stock: 6 },
+  { size: "42", stock: 7 },
+  { size: "43", stock: 5 },
+  { size: "44", stock: 3 },
+];
+
+const SEED_PRODUCTS: readonly SeedProduct[] = [
+  // Hoodies & Jackets (7 pieces riding on the Hanging Rail)
   {
-    slug: "heavyweight-studio-hoodie-noir",
-    name: "Heavyweight Studio Hoodie — Noir",
-    description:
-      "480gsm organic loopback cotton fleece with dropped shoulders, double-lined hood, and clean rib trim.",
+    slug: "slayy-hoodie-01",
+    name: "Studio Fleece Hoodie — 01",
+    description: "Heavyweight 480gsm brushed cotton fleece hoodie with drop shoulders and clean studio silhouette.",
     category: Category.HOODIE,
-    priceCents: 14500,
-    imageUrl:
-      "https://images.unsplash.com/photo-1499971856191-1a420a42b498?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzU3fA&ixlib=rb-4.1.0&q=80&w=1080",
+    priceCents: 18500,
+    imageUrl: "/images/slayy/hoodies/hoodie1.png",
     secondaryImageUrls: [],
-    variants: [
-      { size: "S", stock: 5 },
-      { size: "M", stock: 8 },
-      { size: "L", stock: 6 },
-      { size: "XL", stock: 4 },
-    ],
+    variants: CLOTHING_SIZES,
   },
   {
-    slug: "relaxed-fleece-hoodie-chalk",
-    name: "Relaxed Fleece Hoodie — Chalk",
-    description:
-      "Garment-washed heavyweight fleece in studio chalk with tonal flatlock seams and boxy drape.",
+    slug: "slayy-hoodie-03",
+    name: "Archive Zip Hoodie — 03",
+    description: "Structured heavyweight studio layer finished with tonal hardware and relaxed drape.",
     category: Category.HOODIE,
-    priceCents: 13500,
-    imageUrl:
-      "https://images.unsplash.com/photo-1688111421205-a0a85415b224?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzU4fA&ixlib=rb-4.1.0&q=80&w=1080",
+    priceCents: 19500,
+    imageUrl: "/images/slayy/hoodies/hoodie3.png",
     secondaryImageUrls: [],
-    variants: [
-      { size: "S", stock: 4 },
-      { size: "M", stock: 7 },
-      { size: "L", stock: 5 },
-      { size: "XL", stock: 3 },
-    ],
+    variants: CLOTHING_SIZES,
   },
   {
-    slug: "boxy-studio-tee-chalk",
-    name: "Boxy Studio Tee — Chalk",
-    description:
-      "280gsm combed jersey with structured collar rib, slightly cropped body, and matte handfeel.",
+    slug: "slayy-hoodie-04",
+    name: "Monochrome Oversized Hoodie — 04",
+    description: "Boxy double-lined hood silhouette in garment-washed cotton jersey.",
+    category: Category.HOODIE,
+    priceCents: 19000,
+    imageUrl: "/images/slayy/hoodies/hoodie4.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
+  },
+  {
+    slug: "slayy-hoodie-05",
+    name: "Concrete Pullover Hoodie — 05",
+    description: "Soft-touch studio pullover tailored for effortless everyday layering.",
+    category: Category.HOODIE,
+    priceCents: 17500,
+    imageUrl: "/images/slayy/hoodies/hoodie5.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
+  },
+  {
+    slug: "slayy-hoodie-07",
+    name: "Essential Knit Crew — 07",
+    description: "Refined heavyweight knit silhouette with clean ribbed cuffs and studio fit.",
+    category: Category.HOODIE,
+    priceCents: 18000,
+    imageUrl: "/images/slayy/hoodies/hoodie7.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
+  },
+  {
+    slug: "slayy-jacket-02",
+    name: "Studio Work Jacket — 02",
+    description: "Minimalist structured outerwear cut in matte twill for crisp layered looks.",
+    category: Category.HOODIE,
+    priceCents: 24500,
+    imageUrl: "/images/slayy/jaket/jaket2.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
+  },
+  {
+    slug: "slayy-jacket-03",
+    name: "Cropped Atelier Jacket — 03",
+    description: "Clean-line studio jacket crafted for balanced proportions over wide trousers.",
+    category: Category.HOODIE,
+    priceCents: 25500,
+    imageUrl: "/images/slayy/jaket/jaket3.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
+  },
+
+  // T-Shirts (3 pieces riding on the Hanging Rail)
+  {
+    slug: "slayy-tee-02",
+    name: "Boxy Studio Tee — 02",
+    description: "260gsm combed cotton tee with structured neckline and relaxed boxy fit.",
     category: Category.TEE,
-    priceCents: 6500,
-    imageUrl:
-      "https://images.unsplash.com/photo-1722310752951-4d459d28c678?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzYwfA&ixlib=rb-4.1.0&q=80&w=1080",
-    secondaryImageUrls: [
-      "https://images.unsplash.com/photo-1581655353564-df123a1eb820?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzcyfA&ixlib=rb-4.1.0&q=80&w=1080",
-    ],
-    variants: [
-      { size: "S", stock: 6 },
-      { size: "M", stock: 8 },
-      { size: "L", stock: 7 },
-      { size: "XL", stock: 5 },
-    ],
+    priceCents: 7900,
+    imageUrl: "/images/slayy/tees/tee2.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
   },
   {
-    slug: "essential-heavy-tee-obsidian",
-    name: "Essential Heavy Tee — Obsidian",
-    description:
-      "Enzyme-washed dense jersey tee tailored with wide sleeves and zero-twist neckline.",
+    slug: "slayy-tee-06",
+    name: "Waffle Henley Studio Tee — 06",
+    description: "Textured waffle-knit henley cut in washed charcoal with tonal placket buttons.",
     category: Category.TEE,
-    priceCents: 6000,
-    imageUrl:
-      "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzYxfA&ixlib=rb-4.1.0&q=80&w=1080",
+    priceCents: 8900,
+    imageUrl: "/images/slayy/tees/tee6.png",
     secondaryImageUrls: [],
-    variants: [
-      { size: "S", stock: 5 },
-      { size: "M", stock: 8 },
-      { size: "L", stock: 6 },
-      { size: "XL", stock: 4 },
-    ],
+    variants: CLOTHING_SIZES,
   },
   {
-    slug: "wide-tailored-trouser-charcoal",
-    name: "Wide Tailored Trouser — Charcoal",
-    description:
-      "Fluid wool-blend twill trouser featuring deep front pleats, concealed drawcord waist, and full-length fall.",
-    category: Category.PANTS,
-    priceCents: 16500,
-    imageUrl:
-      "https://images.unsplash.com/photo-1694447814836-c93ab70f7398?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzY0fA&ixlib=rb-4.1.0&q=80&w=1080",
+    slug: "slayy-tee-07",
+    name: "Essential Heavyweight Tee — 07",
+    description: "Clean studio staple jersey tee designed to sit cleanly beneath outerwear.",
+    category: Category.TEE,
+    priceCents: 7500,
+    imageUrl: "/images/slayy/tees/tee7.png",
     secondaryImageUrls: [],
-    variants: [
-      { size: "S", stock: 4 },
-      { size: "M", stock: 6 },
-      { size: "L", stock: 5 },
-      { size: "XL", stock: 3 },
-    ],
+    variants: CLOTHING_SIZES,
   },
+
+  // Pants (7 pieces riding on the Hanging Rail)
   {
-    slug: "studio-pleat-pant-bone",
-    name: "Studio Pleat Pant — Bone",
-    description:
-      "Relaxed straight-cut cotton canvas pant finished in muted bone with crisp pressed crease.",
+    slug: "slayy-pant-01",
+    name: "Wide Tailored Trouser — 01",
+    description: "Full-length studio trouser with clean front drape and relaxed leg opening.",
     category: Category.PANTS,
     priceCents: 15500,
-    imageUrl:
-      "https://images.unsplash.com/photo-1784653192899-2008e52dc25d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzY1fA&ixlib=rb-4.1.0&q=80&w=1080",
+    imageUrl: "/images/slayy/pants/pant1.png",
     secondaryImageUrls: [],
-    variants: [
-      { size: "S", stock: 3 },
-      { size: "M", stock: 6 },
-      { size: "L", stock: 4 },
-      { size: "XL", stock: 3 },
-    ],
+    variants: CLOTHING_SIZES,
   },
   {
-    slug: "runner-01-chalk-amber",
-    name: "Runner 01 — Chalk / Amber",
-    description:
-      "Sculpted technical mesh and suede runner built on a dual-density foam midsole.",
-    category: Category.SNEAKER,
-    priceCents: 22000,
-    imageUrl:
-      "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzY3fA&ixlib=rb-4.1.0&q=80&w=1080",
-    secondaryImageUrls: [
-      "https://images.unsplash.com/photo-1560769629-975ec94e6a86?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2Mzc0fA&ixlib=rb-4.1.0&q=80&w=1080",
-    ],
-    variants: [
-      { size: "40", stock: 4 },
-      { size: "41", stock: 6 },
-      { size: "42", stock: 8 },
-      { size: "43", stock: 5 },
-      { size: "44", stock: 3 },
-    ],
+    slug: "slayy-pant-02",
+    name: "Relaxed Studio Denim — 02",
+    description: "14oz washed denim in a loose straight cut built to stack cleanly over sneakers.",
+    category: Category.PANTS,
+    priceCents: 16500,
+    imageUrl: "/images/slayy/pants/pant2.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
   },
   {
-    slug: "court-low-slate-white",
-    name: "Court Low — Slate / White",
-    description:
-      "Minimal low-profile leather trainer with tonal heel tab and herringbone cupsole.",
-    category: Category.SNEAKER,
-    priceCents: 19500,
-    imageUrl:
-      "https://images.unsplash.com/photo-1621315271772-28b1f3a5df87?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzY4fA&ixlib=rb-4.1.0&q=80&w=1080",
+    slug: "slayy-pant-03",
+    name: "Pleated Atelier Pant — 03",
+    description: "Soft-drape pleated trouser tailored for monochrome everyday styling.",
+    category: Category.PANTS,
+    priceCents: 16000,
+    imageUrl: "/images/slayy/pants/pant3.png",
     secondaryImageUrls: [],
-    variants: [
-      { size: "40", stock: 3 },
-      { size: "41", stock: 5 },
-      { size: "42", stock: 7 },
-      { size: "43", stock: 6 },
-      { size: "44", stock: 4 },
-    ],
+    variants: CLOTHING_SIZES,
+  },
+  {
+    slug: "slayy-pant-04",
+    name: "Cargo Utility Trouser — 04",
+    description: "Structured cotton twill pant with clean architectural pockets.",
+    category: Category.PANTS,
+    priceCents: 17000,
+    imageUrl: "/images/slayy/pants/pant4.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
+  },
+  {
+    slug: "slayy-pant-05",
+    name: "Straight Raw Denim — 05",
+    description: "Classic straight-cut studio denim finished with minimal hardware.",
+    category: Category.PANTS,
+    priceCents: 15900,
+    imageUrl: "/images/slayy/pants/pant5.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
+  },
+  {
+    slug: "slayy-pant-06",
+    name: "Lounge Wide Sweats — 06",
+    description: "Heavyweight brushed fleece wide-leg trouser with clean studio hem.",
+    category: Category.PANTS,
+    priceCents: 13500,
+    imageUrl: "/images/slayy/pants/pant6.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
+  },
+  {
+    slug: "slayy-pant-07",
+    name: "Baggy Concrete Denim — 07",
+    description: "Oversized washed denim silhouette with effortless drape.",
+    category: Category.PANTS,
+    priceCents: 16900,
+    imageUrl: "/images/slayy/pants/pant7.png",
+    secondaryImageUrls: [],
+    variants: CLOTHING_SIZES,
+  },
+
+  // Sneakers (4 pieces on the Floating Sneaker Stage)
+  {
+    slug: "slayy-sneaker-01",
+    name: "SLAYY Court Low — 01",
+    description: "Sculpted leather low-top sneaker with tonal suede overlays and cushioned cup sole.",
+    category: Category.SNEAKER,
+    priceCents: 18900,
+    imageUrl: "/images/slayy/sneakers/sneaker1.png",
+    secondaryImageUrls: [],
+    variants: SNEAKER_SIZES,
+  },
+  {
+    slug: "slayy-sneaker-02",
+    name: "SLAYY Retro Runner — 02",
+    description: "Layered mesh and nubuck runner engineered for all-day street comfort.",
+    category: Category.SNEAKER,
+    priceCents: 19900,
+    imageUrl: "/images/slayy/sneakers/sneaker2.png",
+    secondaryImageUrls: [],
+    variants: SNEAKER_SIZES,
+  },
+  {
+    slug: "slayy-sneaker-03",
+    name: "SLAYY Archive Trainer — 03",
+    description: "Minimalist studio trainer with contrast outsole and soft calfskin lining.",
+    category: Category.SNEAKER,
+    priceCents: 20500,
+    imageUrl: "/images/slayy/sneakers/sneaker3.png",
+    secondaryImageUrls: [],
+    variants: SNEAKER_SIZES,
+  },
+  {
+    slug: "slayy-sneaker-04",
+    name: "SLAYY Horizon Mid — 04",
+    description: "Architectural mid-profile sneaker crafted with matte panels and clean stitching.",
+    category: Category.SNEAKER,
+    priceCents: 21500,
+    imageUrl: "/images/slayy/sneakers/sneaker4.png",
+    secondaryImageUrls: [],
+    variants: SNEAKER_SIZES,
   },
 ];
 
-const LOOKS: readonly SeedLook[] = [
+const SEED_LOOKS: readonly SeedLook[] = [
   {
-    slug: "studio-day",
+    slug: "look-01-studio-day",
     title: "01 · Studio Day",
-    subtitle: "Crisp chalk jersey balanced by wide tailored charcoal",
-    modelImageUrl:
-      "https://images.unsplash.com/photo-1584983801173-0903840a36d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzcwfA&ixlib=rb-4.1.0&q=80&w=1080",
+    subtitle: "Heavyweight fleece paired with wide studio trousers and Court Low.",
+    modelImageUrl: "/images/slayy/looks/look1.png",
     bundleDiscountPct: 10,
     sortOrder: 1,
     items: [
-      { productSlug: "boxy-studio-tee-chalk", pinX: 48, pinY: 36, sortOrder: 1 },
-      {
-        productSlug: "wide-tailored-trouser-charcoal",
-        pinX: 52,
-        pinY: 64,
-        sortOrder: 2,
-      },
-      { productSlug: "court-low-slate-white", pinX: 55, pinY: 88, sortOrder: 3 },
+      { productSlug: "slayy-hoodie-01", pinX: 50, pinY: 34, sortOrder: 1 },
+      { productSlug: "slayy-pant-01", pinX: 50, pinY: 64, sortOrder: 2 },
+      { productSlug: "slayy-sneaker-01", pinX: 52, pinY: 92, sortOrder: 3 },
     ],
   },
   {
-    slug: "monochrome-drift",
-    title: "02 · Monochrome Drift",
-    subtitle: "Tonal noir layers anchored with sculpted runner contrast",
-    modelImageUrl:
-      "https://images.unsplash.com/photo-1586447853141-5d62abeb77af?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzcxfA&ixlib=rb-4.1.0&q=80&w=1080",
+    slug: "look-02-workwear-drift",
+    title: "02 · Workwear Drift",
+    subtitle: "Structured work jacket layered over our boxy tee and relaxed denim.",
+    modelImageUrl: "/images/slayy/looks/look2.png",
     bundleDiscountPct: 10,
     sortOrder: 2,
     items: [
-      {
-        productSlug: "heavyweight-studio-hoodie-noir",
-        pinX: 50,
-        pinY: 34,
-        sortOrder: 1,
-      },
-      {
-        productSlug: "wide-tailored-trouser-charcoal",
-        pinX: 49,
-        pinY: 66,
-        sortOrder: 2,
-      },
-      { productSlug: "runner-01-chalk-amber", pinX: 58, pinY: 87, sortOrder: 3 },
+      { productSlug: "slayy-jacket-02", pinX: 46, pinY: 33, sortOrder: 1 },
+      { productSlug: "slayy-tee-02", pinX: 54, pinY: 43, sortOrder: 2 },
+      { productSlug: "slayy-pant-02", pinX: 50, pinY: 65, sortOrder: 3 },
+      { productSlug: "slayy-sneaker-02", pinX: 52, pinY: 92, sortOrder: 4 },
     ],
   },
   {
-    slug: "concrete-minimal",
-    title: "03 · Concrete Minimal",
-    subtitle: "Relaxed chalk fleece paired with bone pleat drape",
-    modelImageUrl:
-      "https://images.unsplash.com/photo-1570653321586-3bb42aaee967?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTQxODQ1fDB8MXxhbGx8fHx8fHx8fHwxNzk2MTE2MzcyfA&ixlib=rb-4.1.0&q=80&w=1080",
+    slug: "look-03-atelier-layer",
+    title: "03 · Atelier Layer",
+    subtitle: "Cropped outerwear over archive zip fleece and pleated trousers.",
+    modelImageUrl: "/images/slayy/looks/look3.png",
     bundleDiscountPct: 10,
     sortOrder: 3,
     items: [
-      {
-        productSlug: "relaxed-fleece-hoodie-chalk",
-        pinX: 47,
-        pinY: 32,
-        sortOrder: 1,
-      },
-      { productSlug: "studio-pleat-pant-bone", pinX: 51, pinY: 62, sortOrder: 2 },
-      { productSlug: "runner-01-chalk-amber", pinX: 54, pinY: 89, sortOrder: 3 },
+      { productSlug: "slayy-jacket-03", pinX: 46, pinY: 33, sortOrder: 1 },
+      { productSlug: "slayy-hoodie-03", pinX: 55, pinY: 43, sortOrder: 2 },
+      { productSlug: "slayy-pant-03", pinX: 50, pinY: 65, sortOrder: 3 },
+      { productSlug: "slayy-sneaker-03", pinX: 52, pinY: 92, sortOrder: 4 },
+    ],
+  },
+  {
+    slug: "look-04-monochrome-core",
+    title: "04 · Monochrome Core",
+    subtitle: "Oversized washed hoodie balanced with cargo utility trousers.",
+    modelImageUrl: "/images/slayy/looks/look4.png",
+    bundleDiscountPct: 10,
+    sortOrder: 4,
+    items: [
+      { productSlug: "slayy-hoodie-04", pinX: 50, pinY: 34, sortOrder: 1 },
+      { productSlug: "slayy-pant-04", pinX: 50, pinY: 65, sortOrder: 2 },
+      { productSlug: "slayy-sneaker-04", pinX: 52, pinY: 92, sortOrder: 3 },
+    ],
+  },
+  {
+    slug: "look-05-concrete-minimal",
+    title: "05 · Concrete Minimal",
+    subtitle: "Clean pullover proportions paired with straight raw denim.",
+    modelImageUrl: "/images/slayy/looks/look5.png",
+    bundleDiscountPct: 10,
+    sortOrder: 5,
+    items: [
+      { productSlug: "slayy-hoodie-05", pinX: 50, pinY: 34, sortOrder: 1 },
+      { productSlug: "slayy-pant-05", pinX: 50, pinY: 65, sortOrder: 2 },
+      { productSlug: "slayy-sneaker-01", pinX: 52, pinY: 92, sortOrder: 3 },
+    ],
+  },
+  {
+    slug: "look-06-relaxed-studio",
+    title: "06 · Relaxed Studio",
+    subtitle: "Waffle henley tee styled with heavyweight lounge wide sweats.",
+    modelImageUrl: "/images/slayy/looks/look6.png",
+    bundleDiscountPct: 10,
+    sortOrder: 6,
+    items: [
+      { productSlug: "slayy-tee-06", pinX: 50, pinY: 36, sortOrder: 1 },
+      { productSlug: "slayy-pant-06", pinX: 50, pinY: 65, sortOrder: 2 },
+      { productSlug: "slayy-sneaker-02", pinX: 52, pinY: 92, sortOrder: 3 },
+    ],
+  },
+  {
+    slug: "look-07-archive-knit",
+    title: "07 · Archive Knit",
+    subtitle: "Heavy knit crew layered over essential tee and baggy concrete denim.",
+    modelImageUrl: "/images/slayy/looks/look7.png",
+    bundleDiscountPct: 10,
+    sortOrder: 7,
+    items: [
+      { productSlug: "slayy-hoodie-07", pinX: 47, pinY: 33, sortOrder: 1 },
+      { productSlug: "slayy-tee-07", pinX: 55, pinY: 43, sortOrder: 2 },
+      { productSlug: "slayy-pant-07", pinX: 50, pinY: 66, sortOrder: 3 },
+      { productSlug: "slayy-sneaker-03", pinX: 52, pinY: 92, sortOrder: 4 },
     ],
   },
 ];
 
-function getRequiredProductId(
-  productIdBySlug: ReadonlyMap<string, string>,
-  slug: string,
-): string {
-  const id = productIdBySlug.get(slug);
-  if (!id) {
-    throw new Error(`Missing seeded product for slug: ${slug}`);
-  }
-  return id;
-}
+async function main(): Promise<void> {
+  const newProductSlugs = new Set(SEED_PRODUCTS.map((p) => p.slug));
+  const newLookSlugs = new Set(SEED_LOOKS.map((l) => l.slug));
 
-async function seed(): Promise<void> {
+  // Deactivate old Unsplash placeholder looks/products so only real SLAYY studio items appear
+  await prisma.look.updateMany({
+    where: { slug: { notIn: Array.from(newLookSlugs) } },
+    data: { isActive: false },
+  });
+  await prisma.product.updateMany({
+    where: {
+      slug: { notIn: Array.from(newProductSlugs) },
+      imageUrl: { contains: "images.unsplash.com" },
+    },
+    data: { isActive: false },
+  });
+  // Also deactivate the earlier single test tee if it had the old slug
+  await prisma.product.updateMany({
+    where: { slug: "boxy-studio-tee-chalk" },
+    data: { isActive: false },
+  });
+
   const productIdBySlug = new Map<string, string>();
 
-  for (const item of PRODUCTS) {
-    const product = await prisma.product.upsert({
-      where: { slug: item.slug },
+  for (const product of SEED_PRODUCTS) {
+    const record = await prisma.product.upsert({
+      where: { slug: product.slug },
       update: {
-        name: item.name,
-        description: item.description,
-        category: item.category,
-        priceCents: item.priceCents,
-        imageUrl: item.imageUrl,
-        secondaryImageUrls: item.secondaryImageUrls,
+        name: product.name,
+        description: product.description,
+        category: product.category,
+        priceCents: product.priceCents,
+        imageUrl: product.imageUrl,
+        secondaryImageUrls: product.secondaryImageUrls,
         isActive: true,
       },
       create: {
-        slug: item.slug,
-        name: item.name,
-        description: item.description,
-        category: item.category,
-        priceCents: item.priceCents,
-        imageUrl: item.imageUrl,
-        secondaryImageUrls: item.secondaryImageUrls,
+        slug: product.slug,
+        name: product.name,
+        description: product.description,
+        category: product.category,
+        priceCents: product.priceCents,
+        imageUrl: product.imageUrl,
+        secondaryImageUrls: product.secondaryImageUrls,
         isActive: true,
       },
     });
 
-    productIdBySlug.set(product.slug, product.id);
+    productIdBySlug.set(product.slug, record.id);
 
-    for (const variant of item.variants) {
+    for (const variant of product.variants) {
       await prisma.productVariant.upsert({
         where: {
           productId_size: {
-            productId: product.id,
+            productId: record.id,
             size: variant.size,
           },
         },
-        update: {
-          stock: variant.stock,
-        },
+        update: { stock: variant.stock },
         create: {
-          productId: product.id,
+          productId: record.id,
           size: variant.size,
           stock: variant.stock,
         },
@@ -305,53 +435,59 @@ async function seed(): Promise<void> {
     }
   }
 
-  for (const lookData of LOOKS) {
+  for (const look of SEED_LOOKS) {
     await prisma.$transaction(async (tx) => {
-      const look = await tx.look.upsert({
-        where: { slug: lookData.slug },
+      const lookRecord = await tx.look.upsert({
+        where: { slug: look.slug },
         update: {
-          title: lookData.title,
-          subtitle: lookData.subtitle,
-          modelImageUrl: lookData.modelImageUrl,
-          bundleDiscountPct: lookData.bundleDiscountPct,
-          sortOrder: lookData.sortOrder,
+          title: look.title,
+          subtitle: look.subtitle,
+          modelImageUrl: look.modelImageUrl,
+          bundleDiscountPct: look.bundleDiscountPct,
+          sortOrder: look.sortOrder,
           isActive: true,
         },
         create: {
-          slug: lookData.slug,
-          title: lookData.title,
-          subtitle: lookData.subtitle,
-          modelImageUrl: lookData.modelImageUrl,
-          bundleDiscountPct: lookData.bundleDiscountPct,
-          sortOrder: lookData.sortOrder,
+          slug: look.slug,
+          title: look.title,
+          subtitle: look.subtitle,
+          modelImageUrl: look.modelImageUrl,
+          bundleDiscountPct: look.bundleDiscountPct,
+          sortOrder: look.sortOrder,
           isActive: true,
         },
       });
 
-      await tx.lookItem.deleteMany({
-        where: { lookId: look.id },
-      });
+      await tx.lookItem.deleteMany({ where: { lookId: lookRecord.id } });
 
-      await tx.lookItem.createMany({
-        data: lookData.items.map((lookItem) => ({
-          lookId: look.id,
-          productId: getRequiredProductId(productIdBySlug, lookItem.productSlug),
-          pinX: lookItem.pinX,
-          pinY: lookItem.pinY,
-          sortOrder: lookItem.sortOrder,
-        })),
-      });
+      for (const item of look.items) {
+        const productId = productIdBySlug.get(item.productSlug);
+        if (!productId) {
+          throw new Error(`Missing seeded product for slug: ${item.productSlug}`);
+        }
+        await tx.lookItem.create({
+          data: {
+            lookId: lookRecord.id,
+            productId,
+            pinX: item.pinX,
+            pinY: item.pinY,
+            sortOrder: item.sortOrder,
+          },
+        });
+      }
     });
   }
+
+  console.log(
+    `Seeded SLAYY real studio catalog (${SEED_PRODUCTS.length} products, ${SEED_LOOKS.length} looks).`,
+  );
 }
 
-seed()
-  .then(async () => {
-    await prisma.$disconnect();
-    console.info("Seeded SLAYY catalog (8 products, 3 looks).");
+main()
+  .catch((error: unknown) => {
+    console.error("Failed to seed database:", error);
+    process.exitCode = 1;
   })
-  .catch(async (error: unknown) => {
-    console.error("Failed to seed SLAYY catalog:", error);
+  .finally(async () => {
     await prisma.$disconnect();
-    process.exit(1);
   });

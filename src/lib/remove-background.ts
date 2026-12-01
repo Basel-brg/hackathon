@@ -219,8 +219,45 @@ export async function removeStudioBackgroundFile(
     imageData.data.set(processed);
     ctx.putImageData(imageData, 0, 0);
 
+    // Auto-trim empty transparent margins so hanger hooks always align at the exact same top offset.
+    let minX = width;
+    let minY = height;
+    let maxX = 0;
+    let maxY = 0;
+    for (let y = 0; y < height; y += 1) {
+      const rowOffset = y * width * 4;
+      for (let x = 0; x < width; x += 1) {
+        if ((processed[rowOffset + x * 4 + 3] ?? 0) > 24) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+
+    let exportCanvas = canvas;
+    if (maxX > minX && maxY > minY) {
+      const padTop = 6;
+      const padBottom = 16;
+      const padSide = 16;
+      const cropX = Math.max(0, minX - padSide);
+      const cropY = Math.max(0, minY - padTop);
+      const cropW = Math.min(width - cropX, maxX - minX + 1 + padSide * 2);
+      const cropH = Math.min(height - cropY, maxY - minY + 1 + padTop + padBottom);
+
+      const trimmedCanvas = document.createElement("canvas");
+      trimmedCanvas.width = cropW;
+      trimmedCanvas.height = cropH;
+      const trimCtx = trimmedCanvas.getContext("2d");
+      if (trimCtx !== null) {
+        trimCtx.drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+        exportCanvas = trimmedCanvas;
+      }
+    }
+
     const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob((result) => resolve(result), "image/png");
+      exportCanvas.toBlob((result) => resolve(result), "image/png");
     });
 
     if (blob === null) {

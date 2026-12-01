@@ -300,7 +300,7 @@ export function HangingRailStage({
           }
         }
         .slayy-pendulum-active {
-          transform-origin: 50% 22px;
+          transform-origin: 50% 14px;
           animation: pendulumSway 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .slayy-rail-scroll::-webkit-scrollbar {
@@ -352,7 +352,7 @@ export function HangingRailStage({
         {/* Continuous minimalist top rail aligned with the real hanger hook inside each photo */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[22px] z-0 flex items-center sm:top-[24px]"
+          className="pointer-events-none absolute inset-x-0 top-[14px] z-0 flex items-center sm:top-[16px]"
         >
           <span className="h-2.5 w-2.5 rounded-full bg-[#171717]/80" />
           <div className="h-[3px] flex-1 bg-gradient-to-r from-[#171717]/40 via-[#171717]/90 to-[#171717]/40 shadow-[0_2px_8px_rgba(23,23,23,0.16)]" />
@@ -394,7 +394,7 @@ export function HangingRailStage({
                     scrollToSlide(index);
                   }
                 }}
-                style={{ scrollSnapAlign: "center", transformOrigin: "50% 22px" }}
+                style={{ scrollSnapAlign: "center", transformOrigin: "50% 14px" }}
                 className={`w-[72vw] max-w-[330px] shrink-0 snap-center transition-all duration-500 ease-out sm:w-[46vw] lg:w-[320px] ${
                   isActive
                     ? "scale-100 opacity-100"
