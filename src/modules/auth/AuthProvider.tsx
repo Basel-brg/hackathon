@@ -11,12 +11,16 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import {
+  EmailAuthProvider,
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  reauthenticateWithCredential,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updatePassword,
   updateProfile,
 } from "firebase/auth";
 import type { User as FirebaseUser } from "firebase/auth";
@@ -33,6 +37,11 @@ export interface AuthContextValue {
   signInWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  signInProviders: string[];
+  canChangePassword: boolean;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  sendPasswordReset: () => Promise<void>;
+  updateDisplayName: (name: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -41,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [idToken, setIdToken] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [signInProviders, setSignInProviders] = useState<string[]>([]);
   const syncSeqRef = useRef(0);
 
   const syncFirebaseSession = useCallback(
@@ -63,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(syncedUser);
       setIdToken(token);
+      setSignInProviders(firebaseUser.providerData.map((p) => p.providerId));
     },
     [],
   );
@@ -82,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         syncSeqRef.current += 1;
         setUser(null);
         setIdToken(null);
+        setSignInProviders([]);
         setLoading(false);
         return;
       }
@@ -134,6 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signOut(getFirebaseAuth());
     setUser(null);
     setIdToken(null);
+    setSignInProviders([]);
   }, []);
 
   const refreshUser = useCallback(async (): Promise<void> => {
@@ -142,10 +155,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       syncSeqRef.current += 1;
       setUser(null);
       setIdToken(null);
+      setSignInProviders([]);
       return;
     }
     await syncFirebaseSession(currentUser, true);
   }, [syncFirebaseSession]);
+
+  const canChangePassword = signInProviders.includes("password");
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string): Promise<void> => {
+      const currentUser = getFirebaseAuth().currentUser;
+      if (!currentUser || !currentUser.email) {
+        throw new Error("You need to be signed in with an email to change your password.");
+      }
+      const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+      await reauthenticateWithCredential(currentUser, credential);
+      await updatePassword(currentUser, newPassword);
+    },
+    [],
+  );
+
+  const sendPasswordReset = useCallback(async (): Promise<void> => {
+    const currentUser = getFirebaseAuth().currentUser;
+    if (!currentUser || !currentUser.email) {
+      throw new Error("No email address is available for this account.");
+    }
+    await sendPasswordResetEmail(getFirebaseAuth(), currentUser.email);
+  }, []);
+
+  const updateDisplayName = useCallback(async (name: string): Promise<void> => {
+    const currentUser = getFirebaseAuth().currentUser;
+    if (!currentUser) {
+      throw new Error("You need to be signed in.");
+    }
+    await updateProfile(currentUser, { displayName: name });
+  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -157,8 +202,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       logout,
       refreshUser,
+      signInProviders,
+      canChangePassword,
+      changePassword,
+      sendPasswordReset,
+      updateDisplayName,
     }),
-    [user, idToken, loading, signInWithEmail, signUpWithEmail, signInWithGoogle, logout, refreshUser],
+    [
+      user,
+      idToken,
+      loading,
+      signInWithEmail,
+      signUpWithEmail,
+      signInWithGoogle,
+      logout,
+      refreshUser,
+      signInProviders,
+      canChangePassword,
+      changePassword,
+      sendPasswordReset,
+      updateDisplayName,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

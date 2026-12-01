@@ -13,6 +13,9 @@ import {
   paymentStatusLabel,
   paymentStatusTone,
 } from "@/modules/orders/components/OrderTrackingLive";
+import { AddressBook } from "@/modules/account/components/AddressBook";
+import { ChangePasswordSection } from "@/modules/account/components/ChangePasswordSection";
+import { ProfileSection } from "@/modules/account/components/ProfileSection";
 import type { OrderDto } from "@/modules/orders/orders.types";
 
 export default function AccountPage() {
@@ -70,20 +73,9 @@ export default function AccountPage() {
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">My account</h1>
 
-        <section aria-label="Profile" className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-white p-5">
-          <div>
-            <p className="font-medium">{user.name ?? "Customer"}</p>
-            <p className="text-sm text-muted">{user.email}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void handleSignOut()}
-            disabled={signingOut}
-            className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:border-ink disabled:opacity-50"
-          >
-            {signingOut ? "Signing out…" : "Sign out"}
-          </button>
-        </section>
+        <ProfileSection />
+        <AddressBook />
+        <ChangePasswordSection />
 
         <section aria-label="My orders" className="mt-8">
           <h2 className="text-lg font-semibold">My orders</h2>
@@ -135,6 +127,17 @@ export default function AccountPage() {
               ))}
             </ul>
           )}
+        </section>
+
+        <section aria-label="Sign out" className="mt-10 border-t border-line pt-6">
+          <button
+            type="button"
+            onClick={() => void handleSignOut()}
+            disabled={signingOut}
+            className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:border-ink disabled:opacity-50"
+          >
+            {signingOut ? "Signing out…" : "Sign out"}
+          </button>
         </section>
       </div>
     </main>
