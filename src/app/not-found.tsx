@@ -10,12 +10,20 @@ export default function NotFound() {
       <p className="mt-3 text-sm leading-relaxed text-muted">
         The studio piece or lookbook page you are looking for is not available.
       </p>
-      <Link
-        href="/"
-        className="mt-7 rounded-full bg-ink px-6 py-2.5 text-sm font-medium text-surface transition-opacity hover:opacity-90"
-      >
-        Return to SLAYY
-      </Link>
+      <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row">
+        <Link
+          href="/"
+          className="rounded-full bg-ink px-6 py-2.5 text-sm font-medium text-surface transition-opacity hover:opacity-90"
+        >
+          Return to SLAYY
+        </Link>
+        <Link
+          href="/shop"
+          className="rounded-full border border-ink px-6 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-surface"
+        >
+          Browse the shop
+        </Link>
+      </div>
     </main>
   );
 }
